@@ -105,6 +105,13 @@ function ClipEditor({
         onChange={(visual) => onChange({ visual })}
         options={VISUAL_OPTIONS}
       />
+      <TextField
+        label="Video URL"
+        value={clip.videoSrc ?? ""}
+        onChange={(videoSrc) => onChange({ videoSrc: videoSrc || undefined })}
+        hint="Path file .mp4, misalnya /videos/fish-to-fangs.mp4. Kosongkan untuk memakai artwork."
+        className="md:col-span-2"
+      />
       <TextAreaField
         label="Deskripsi"
         value={clip.description}
@@ -126,6 +133,7 @@ function ClipDetail({ clip }: { clip: VideoClip }) {
         { label: "Mark", value: clip.mark },
         { label: "Accent", value: clip.accent },
         { label: "Bentuk artwork", value: clip.visual },
+        { label: "Video URL", value: clip.videoSrc || "—", full: true },
         { label: "Likes", value: String(clip.likes) },
         { label: "Shares", value: String(clip.shares) },
         { label: "Comments", value: `${clip.comments.length} komentar` },

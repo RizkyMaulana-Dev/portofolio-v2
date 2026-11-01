@@ -60,7 +60,23 @@ const { clip } = Astro.props;
   </head>
   <body class="bg-background text-foreground font-ui min-h-screen overflow-hidden antialiased">
     <main class="relative h-[100svh] w-full overflow-hidden">
-      <FeedArt entry={clip} />
+      {clip.videoSrc ? (
+        <video
+          src={withBase(clip.videoSrc)}
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          data-autoplay
+          class="absolute inset-0 h-full w-full object-cover"
+          aria-label={`${clip.title} — video`}
+        >
+          Browser Anda tidak mendukung pemutaran video.
+        </video>
+      ) : (
+        <FeedArt entry={clip} />
+      )}
 
       <span
         aria-hidden="true"
@@ -119,5 +135,14 @@ const { clip } = Astro.props;
         </div>
       </div>
     </main>
+
+    <script is:inline>
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('video[data-autoplay]').forEach((video) => {
+          video.removeAttribute('autoplay');
+          video.pause();
+        });
+      }
+    </script>
   </body>
 </html>

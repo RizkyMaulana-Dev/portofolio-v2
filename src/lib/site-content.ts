@@ -122,8 +122,27 @@ function mergeContent(value: unknown): SiteContent {
   const siteSection = readSection(value.site, defaultSiteContent.site);
   const aboutHasFullstack = isRecord(value.about) && isRecord(value.about.fullstack);
 
+  const videosSection = readSection(value.videos, defaultSiteContent.videos) as VideoFeedContent;
+  const mergedClips = videosSection.clips.map((clip) => {
+    // Older CMS snapshots predate `videoSrc`. Backfill it from the local clip
+    // with the same slug so a saved section cannot silently drop the video.
+    const local = defaultSiteContent.videos.clips.find((item) => item.slug === clip.slug);
+    if (local?.videoSrc && !clip.videoSrc) {
+      return { ...clip, videoSrc: local.videoSrc };
+    }
+    return clip;
+  });
+  const mergedVideos: VideoFeedContent = {
+    ...videosSection,
+    clips: [
+      ...mergedClips,
+      ...defaultSiteContent.videos.clips.filter(
+        (c) => !videosSection.clips.some((x) => x.slug === c.slug),
+      ),
+    ],
+  };
+
   return {
-    // `Process` was removed from the page but can still exist in older CMS
     // snapshots. Drop it so saved content cannot reintroduce a dead anchor.
     hero: isLegacyHero(heroSection)
       ? defaultSiteContent.hero
@@ -142,7 +161,7 @@ function mergeContent(value: unknown): SiteContent {
         ? aboutSection
         : curateFullstackProof(aboutSection),
     work: isLegacyWork(workSection) ? defaultSiteContent.work : workSection,
-    videos: readSection(value.videos, defaultSiteContent.videos),
+    videos: mergedVideos,
     site: isLegacySite(siteSection) ? defaultSiteContent.site : siteSection,
   };
 }

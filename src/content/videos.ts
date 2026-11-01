@@ -19,6 +19,8 @@ export interface VideoEntry {
   accent: VideoAccent;
   visual: VideoVisual;
   mark: string;
+  /** Root-relative or absolute video URL. Empty means the generated artwork is used. */
+  videoSrc?: string;
   likes: number;
   shares: number;
   comments: VideoComment[];
@@ -188,6 +190,21 @@ export const videos: VideoFeedContent = {
           text: 'Saving this for the next unfinished thing.',
         },
       ],
+    },
+    {
+      slug: 'fish-to-fangs',
+      title: 'Fish to fangs',
+      category: 'Animation',
+      date: 'Oct 2026',
+      duration: '02:56',
+      description: 'Remotion animation rendered from the fish-to-fangs project.',
+      accent: 'sky',
+      visual: 'portal',
+      mark: 'Fish',
+      videoSrc: '/videos/fish-to-fangs.mp4',
+      likes: 0,
+      shares: 0,
+      comments: [],
     },
   ],
 };

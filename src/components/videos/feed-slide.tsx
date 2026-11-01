@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
-import { Code2, Heart, MessageCircle, Share2 } from 'lucide-react';
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Code2, Heart, MessageCircle, Share2, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { withBase } from '@/lib/paths';
 import { formatFeedCount } from '@/lib/feed';
 import type { VideoClip } from '@/content/videos';
 import { FeedArt } from '@/components/videos/feed-art';
@@ -56,11 +59,73 @@ function FeedAction({
   );
 }
 
+function FeedVideo({
+  clip,
+  active,
+  muted,
+  onVideo,
+  onClick,
+}: {
+  clip: VideoClip;
+  active: boolean;
+  muted: boolean;
+  onVideo: (el: HTMLVideoElement | null) => void;
+  onClick?: () => void;
+}) {
+  const onVideoRef = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+
+  // Play/pause when the clip enters/exits view (or reduced-motion toggles).
+  // This runs only on `active` change, not on `muted` change.
+  useEffect(() => {
+    const video = onVideoRef.current;
+    if (!video) return;
+    if (onVideo) onVideo(video);
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!active || reduced) {
+      video.pause();
+      return;
+    }
+
+    video.muted = muted;
+    const attempt = video.play();
+    if (attempt) void attempt.catch(() => {});
+    return () => video.pause();
+  }, [active, onVideo]);
+
+  // Sync the muted property without touching playback.
+  useEffect(() => {
+    if (onVideoRef.current) onVideoRef.current.muted = muted;
+  }, [muted]);
+
+  return (
+    <video
+      ref={onVideoRef}
+      data-feed-video
+      src={withBase(clip.videoSrc ?? '')}
+      muted={muted}
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={`${clip.title} — video`}
+      onLoadedData={() => setReady(true)}
+      onPlaying={() => setReady(true)}
+      onClick={onClick}
+      className={cn(
+        'absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out cursor-pointer',
+        ready ? 'opacity-100' : 'opacity-0'
+      )}
+    />
+  );
+}
+
 interface FeedSlideProps {
   clip: VideoClip;
   index: number;
   total: number;
   handle: string;
+  active: boolean;
   liked: boolean;
   likeCount: number;
   commentCount: number;
@@ -76,6 +141,7 @@ export function FeedSlide({
   index,
   total,
   handle,
+  active,
   liked,
   likeCount,
   commentCount,
@@ -85,6 +151,39 @@ export function FeedSlide({
   onShare,
   onCode,
 }: FeedSlideProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [muted, setMuted] = useState(true);
+  const setVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    videoRef.current = el;
+  }, []);
+
+  function handleVideoClick() {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.muted = muted;
+      const attempt = video.play();
+      if (attempt) attempt.catch(() => {});
+    } else {
+      video.pause();
+    }
+  }
+
+  function handleSoundClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    const next = !muted;
+    setMuted(next);
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = next;
+    // Unmuting restarts playback so the browser's autoplay policy accepts the
+    // sound (real user gesture on this page).
+    if (!next) {
+      const attempt = video.play();
+      if (attempt) attempt.catch(() => {});
+    }
+  }
+
   return (
     <article
       id={`clip-${clip.slug}`}
@@ -94,7 +193,32 @@ export function FeedSlide({
     >
       <div className="feed-art absolute inset-0">
         <FeedArt entry={clip} />
+        {clip.videoSrc ? (
+          <FeedVideo
+            clip={clip}
+            active={active}
+            muted={muted}
+            onVideo={setVideoRef}
+            onClick={handleVideoClick}
+          />
+        ) : null}
       </div>
+
+      {clip.videoSrc ? (
+        <button
+          type="button"
+          onClick={handleSoundClick}
+          aria-label={muted ? `Aktifkan suara ${clip.title}` : `Matikan suara ${clip.title}`}
+          aria-pressed={!muted}
+          className="focus-visible:ring-foreground/40 fixed z-30 top-6 right-6 flex h-11 w-11 items-center justify-center rounded-full border border-foreground/10 bg-surface/80 text-foreground/75 shadow-[0_12px_30px_-22px_rgb(0_0_0/0.5)] backdrop-blur transition-colors hover:bg-[var(--color-surface)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:outline-none md:top-8 md:right-10"
+        >
+          {muted ? (
+            <VolumeX className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+          ) : (
+            <Volume2 className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
+          )}
+        </button>
+      ) : null}
 
       <span
         aria-hidden="true"

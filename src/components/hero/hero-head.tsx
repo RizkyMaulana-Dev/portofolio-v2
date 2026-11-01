@@ -25,6 +25,7 @@ const hasImage = true;
 export function HeroHead() {
   return hasImage ? (
     <img
+      data-hero-drop="portrait"
       src={withBase("/images/hero-head.png")}
       alt=""
       className="relative z-[4] -mx-6 w-[calc(100%_+_3rem)] max-w-none md:mx-auto md:w-[52%] md:max-w-[600px] min-w-[240px] object-contain pointer-events-none"

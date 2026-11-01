@@ -152,14 +152,26 @@ function FeaturedVideo({
         className="video-feed-card group bg-surface focus-visible:ring-ring relative block scroll-mt-24 overflow-hidden rounded-[28px] border border-[var(--color-border)] shadow-[0_30px_90px_-64px_rgb(0_0_0/0.55)] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <div className="relative aspect-[9/16] w-full overflow-hidden">
-          <div className="absolute inset-0 transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.035] group-hover:blur-[7px] group-focus-visible:scale-[1.035] group-focus-visible:blur-[7px]">
-            <ArtBackdrop entry={entry} />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <VideoArt entry={entry} />
+          {entry.videoSrc ? (
+            <video
+              src={withBase(entry.videoSrc)}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-cover"
+              aria-label={`${entry.title} — video preview`}
+            />
+          ) : (
+            <div className="absolute inset-0 transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.035] group-hover:blur-[7px] group-focus-visible:scale-[1.035] group-focus-visible:blur-[7px]">
+              <ArtBackdrop entry={entry} />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <VideoArt entry={entry} />
+              </div>
+              <div className="absolute inset-0 opacity-35" style={SCANLINE_STYLE} />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/[0.02] via-transparent to-black/[0.14]" />
             </div>
-            <div className="absolute inset-0 opacity-35" style={SCANLINE_STYLE} />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/[0.02] via-transparent to-black/[0.14]" />
-          </div>
+          )}
 
           <div
             aria-hidden="true"
@@ -248,13 +260,25 @@ function ClipRow({
         </span>
 
         <div className="bg-surface relative aspect-[9/16] w-14 overflow-hidden rounded-[14px] border border-[var(--color-border)] md:w-[68px] lg:w-[76px]">
-          <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
-            <ArtBackdrop entry={clip} compact />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <VideoArt entry={clip} />
+          {clip.videoSrc ? (
+            <video
+              src={withBase(clip.videoSrc)}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-cover"
+              aria-label={`${clip.title} — video preview`}
+            />
+          ) : (
+            <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
+              <ArtBackdrop entry={clip} compact />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <VideoArt entry={clip} />
+              </div>
+              <div className="absolute inset-0 opacity-30" style={SCANLINE_STYLE} />
             </div>
-            <div className="absolute inset-0 opacity-30" style={SCANLINE_STYLE} />
-          </div>
+          )}
           <span className="bg-foreground/65 text-background absolute right-1.5 bottom-1.5 rounded-full px-1.5 py-0.5 text-[7px] font-medium tracking-[0.08em] backdrop-blur-sm">
             {clip.duration}
           </span>

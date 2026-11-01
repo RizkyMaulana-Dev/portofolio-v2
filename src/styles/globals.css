@@ -136,16 +136,17 @@
 
   html[data-theme='dark'] {
     color-scheme: dark;
-    --color-background: oklch(0.185 0.012 70);
-    --color-surface: oklch(0.225 0.012 70);
-    --color-foreground: oklch(0.92 0.012 80);
-    --color-muted-foreground: oklch(0.7 0.02 70);
-    --color-card: oklch(1 0 0 / 0.055);
-    --color-card-border: oklch(1 0 0 / 0.12);
-    --color-primary: oklch(0.92 0.012 80);
-    --color-primary-foreground: oklch(0.185 0.012 70);
-    --color-border: oklch(1 0 0 / 0.12);
-    --color-ring: oklch(0.92 0.012 80);
+    /* True dark neutral — no brown/yellow cast. Lower L for deeper black. */
+    --color-background: oklch(0.085 0 0);
+    --color-surface: oklch(0.12 0 0);
+    --color-foreground: oklch(0.95 0 0);
+    --color-muted-foreground: oklch(0.65 0 0);
+    --color-card: oklch(1 0 0 / 0.05);
+    --color-card-border: oklch(1 0 0 / 0.1);
+    --color-primary: oklch(0.95 0 0);
+    --color-primary-foreground: oklch(0.085 0 0);
+    --color-border: oklch(1 0 0 / 0.1);
+    --color-ring: oklch(0.95 0 0);
 
     --color-lime: oklch(0.83 0.14 120);
     --color-violet: oklch(0.72 0.16 285);
@@ -158,27 +159,29 @@
     --color-blob-2: oklch(0.38 0.07 40);
     --color-blob-3: oklch(0.38 0.07 140);
 
-    --color-glass: oklch(0.28 0.012 70 / 0.68);
-    --color-glass-strong: oklch(0.34 0.012 70 / 0.88);
-    --color-glass-soft: oklch(0.25 0.012 70 / 0.45);
-    --color-paper: oklch(0.92 0.012 80);
+    /* Glass/surface tokens follow the new neutral dark base. */
+    --color-glass: oklch(0.18 0 0 / 0.7);
+    --color-glass-strong: oklch(0.22 0 0 / 0.9);
+    --color-glass-soft: oklch(0.15 0 0 / 0.5);
+    --color-paper: oklch(0.95 0 0);
 
-    --color-pattern-grid: rgb(255 255 255 / 0.06);
-    --color-pattern-grid-strong: rgb(255 255 255 / 0.075);
-    --color-pattern-dot: rgb(255 255 255 / 0.14);
-    --color-pattern-hatch: rgb(255 255 255 / 0.07);
-    --color-pattern-scan: rgb(255 255 255 / 0.04);
-    --color-ambient-1: rgb(87 102 174 / 0.22);
-    --color-ambient-2: rgb(157 93 58 / 0.18);
-    --color-art-veil: rgb(18 15 12 / 0.22);
+    --color-pattern-grid: rgb(255 255 255 / 0.05);
+    --color-pattern-grid-strong: rgb(255 255 255 / 0.065);
+    --color-pattern-dot: rgb(255 255 255 / 0.12);
+    --color-pattern-hatch: rgb(255 255 255 / 0.06);
+    --color-pattern-scan: rgb(255 255 255 / 0.035);
+    --color-ambient-1: rgb(87 102 174 / 0.2);
+    --color-ambient-2: rgb(157 93 58 / 0.16);
+    --color-art-veil: rgb(0 0 0 / 0.25);
 
-    --color-code-bg: rgb(255 255 255 / 0.08);
-    --color-code-block: oklch(0.155 0.012 70);
-    --color-code-block-foreground: oklch(0.92 0.012 80);
+    --color-code-bg: rgb(255 255 255 / 0.06);
+    --color-code-block: oklch(0.06 0 0);
+    --color-code-block-foreground: oklch(0.95 0 0);
   }
 
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -550,5 +553,213 @@
     [data-motion='on'] [data-reveal-static][data-reveal-mask].is-revealed > * {
       translate: 0 0;
     }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Homepage intro curtain
+ * A first-entry-only reveal. The gate lives in Layout.astro; these are
+ * the visual states it switches between: show -> running -> done.
+ * ------------------------------------------------------------------ */
+
+html.intro-lock {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  /* All bands share one cell: three full-screen layers stacked on top of
+     each other, so a lifting band reveals the next identical layer instead
+     of opening a gap onto the hero. */
+  grid-template-areas: 'curtain';
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+html[data-intro='show'] .intro-overlay,
+html[data-intro='running'] .intro-overlay {
+  display: grid;
+}
+
+.intro-band {
+  position: relative;
+  grid-area: curtain;
+  min-height: 0;
+  background: var(--color-background);
+  will-change: transform;
+}
+
+/* The overlay is display:none once done; release the compositor hint too. */
+html[data-intro='done'] .intro-band {
+  will-change: auto;
+}
+
+.intro-loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transform: translate(-50%, -50%);
+}
+
+.intro-mark {
+  color: var(--color-foreground);
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.intro-rule {
+  width: 7rem;
+  height: 1px;
+  background: var(--color-foreground);
+  opacity: 0.35;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.intro-status {
+  color: var(--color-foreground);
+  font-family: var(--font-ui);
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* Curtain retraction: the top layer (with the loader) leaves first, then
+   the middle, then the bottom layer. Each is full-screen, so the layer
+   below hides the hero until the very last one clears the viewport. */
+html[data-intro='running'] .intro-band {
+  transform: translateY(-110%);
+  transition: transform 520ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+html[data-intro='running'] .intro-band:nth-child(1) {
+  transition-delay: 160ms;
+}
+
+html[data-intro='running'] .intro-band:nth-child(2) {
+  transition-delay: 80ms;
+}
+
+html[data-intro='running'] .intro-band:nth-child(3) {
+  transition-delay: 0ms;
+}
+
+/* Hero entry. Each element starts offset toward its nearest screen edge:
+   elements touching the left edge slide in from the left, right-anchored
+   ones from the right, top-anchored ones from above. --drop-x / --drop-y
+   hold that starting offset. The hidden state is painted before the body
+   appears, so nothing flashes in place first. */
+html[data-intro='show'] [data-hero-drop] {
+  opacity: 0;
+  transform: translate3d(var(--drop-x, 0px), var(--drop-y, 0px), 0);
+}
+
+html[data-intro='show'] [data-hero-drop='portrait'] {
+  transform: translate3d(0px, -32px, 0) scale(0.985);
+}
+
+/* The curtain clears at 680ms, the hero stays empty until 980ms, then the
+   elements arrive one by one. Edge-anchored pieces land last. */
+[data-hero-drop='nav'] {
+  --drop-y: -14px;
+  --drop-duration: 440ms;
+  --drop-delay: 980ms;
+}
+
+[data-hero-drop='line1'] {
+  --drop-y: -26px;
+  --drop-duration: 520ms;
+  --drop-delay: 1060ms;
+}
+
+[data-hero-drop='line2'] {
+  --drop-y: -26px;
+  --drop-duration: 520ms;
+  --drop-delay: 1140ms;
+}
+
+[data-hero-drop='sub'] {
+  --drop-y: -16px;
+  --drop-duration: 460ms;
+  --drop-delay: 1220ms;
+}
+
+[data-hero-drop='ctas'] {
+  --drop-y: -12px;
+  --drop-duration: 440ms;
+  --drop-delay: 1300ms;
+}
+
+[data-hero-drop='portrait'] {
+  --drop-y: -32px;
+  --drop-duration: 560ms;
+  --drop-delay: 1380ms;
+}
+
+[data-hero-drop='orbit'] {
+  --drop-x: 0px;
+  --drop-y: 0px;
+  --drop-duration: 400ms;
+  --drop-delay: 1460ms;
+}
+
+/* Bottom-left badge: it touches the left edge, so it comes from the left. */
+[data-hero-drop='edge-left'] {
+  --drop-x: -40px;
+  --drop-y: 0px;
+  --drop-duration: 440ms;
+  --drop-delay: 1460ms;
+}
+
+/* Bottom-right tagline: touches the right edge. */
+[data-hero-drop='edge-right'] {
+  --drop-x: 40px;
+  --drop-y: 0px;
+  --drop-duration: 440ms;
+  --drop-delay: 1500ms;
+}
+
+/* Sticker pinned to the top-right corner: travels along the diagonal. */
+[data-hero-drop='edge-top-right'] {
+  --drop-x: 36px;
+  --drop-y: -36px;
+  --drop-duration: 440ms;
+  --drop-delay: 1540ms;
+}
+
+html[data-intro='running'] [data-hero-drop] {
+  opacity: 1;
+  transform: translate3d(0px, 0px, 0);
+  transition:
+    opacity var(--drop-duration, 440ms) cubic-bezier(0.16, 1, 0.3, 1) var(--drop-delay, 0ms),
+    transform var(--drop-duration, 440ms) cubic-bezier(0.16, 1, 0.3, 1) var(--drop-delay, 0ms);
+}
+
+/* Reduced motion: no curtain travel, no drop, one short fade. The rest of
+   the site's reduced-motion rules kill transitions at 0.01ms; the intro
+   keeps 140ms on purpose so the buffer still reads as a reveal. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro='running'] .intro-band {
+    transform: none;
+    opacity: 0;
+    transition: opacity 140ms linear !important;
+    transition-delay: 0ms !important;
+  }
+
+  html[data-intro='running'] [data-hero-drop] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 140ms linear 80ms !important;
   }
 }

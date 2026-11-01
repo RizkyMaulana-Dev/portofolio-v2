@@ -116,6 +116,7 @@ export function OrbitCards({
 
   return (
     <div
+      data-hero-drop="orbit"
       className="absolute inset-0 pointer-events-none overflow-hidden"
       style={{ height: "100%" }}
     >

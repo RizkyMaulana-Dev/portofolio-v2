@@ -322,6 +322,7 @@ function FeedExperienceView({ videos }: { videos: VideoFeedContent }) {
               index={index}
               total={totalClips}
               handle={videos.handle}
+              active={activeIndex === index}
               liked={Boolean(liked[clip.slug])}
               likeCount={clip.likes + (liked[clip.slug] ? 1 : 0)}
               commentCount={comments[clip.slug]?.length ?? 0}

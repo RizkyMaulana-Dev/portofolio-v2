@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 export function TrustBadge({ trust }: { trust: string }) {
   return (
     <div
+      data-hero-drop="edge-left"
       className={cn(
         "fixed z-[6] bottom-6 left-6 md:bottom-8 md:left-10",
         "flex flex-col items-start gap-3"

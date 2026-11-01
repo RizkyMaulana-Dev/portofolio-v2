@@ -19,22 +19,28 @@ export function HeroCopy({ content }: { content: HeroContent }) {
         "max-[359px]:text-[2.6rem]",
         "font-light"
       )}>
-        <span className="block">{content.headline[0]}</span>
-        <span className="block italic">{content.headline[1]}</span>
+        <span data-hero-drop="line1" className="block">{content.headline[0]}</span>
+        <span data-hero-drop="line2" className="block italic">{content.headline[1]}</span>
       </h1>
 
       {/* Subheadline */}
-      <p className={cn(
-        "mt-6 max-w-[600px] text-muted-foreground",
-        "max-[359px]:mt-5",
-        "text-base md:text-lg leading-[1.55]",
-        "font-normal"
-      )}>
+      <p
+        data-hero-drop="sub"
+        className={cn(
+          "mt-6 max-w-[600px] text-muted-foreground",
+          "max-[359px]:mt-5",
+          "text-base md:text-lg leading-[1.55]",
+          "font-normal"
+        )}
+      >
         {content.subheadline}
       </p>
 
       {/* CTA Buttons */}
-      <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 max-[359px]:mt-7">
+      <div
+        data-hero-drop="ctas"
+        className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 max-[359px]:mt-7"
+      >
         <Button size="default" asChild>
           <a href={withBase(content.ctaPrimary.href)}>
             {content.ctaPrimary.label}

@@ -33,6 +33,7 @@ export function HeroNavbar({ content }: { content: HeroContent }) {
 
   return (
     <header
+      data-hero-drop="nav"
       className={cn(
         "absolute top-6 left-6 right-6 z-[7] flex items-center justify-between"
       )}

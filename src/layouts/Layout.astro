@@ -10,6 +10,7 @@ interface Props {
   lang?: 'id' | 'en';
   noindex?: boolean;
   staticReveal?: boolean;
+  intro?: boolean;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   lang = 'id',
   noindex = false,
   staticReveal = false,
+  intro = false,
 } = Astro.props;
 ---
 
@@ -59,6 +61,61 @@ const {
       })();
     </script>
 
+    {intro && (
+      <script is:inline>
+        // Homepage intro gate. Runs before the body paints, so the hero is
+        // already hidden and the curtain already up when the first frame shows.
+        // The key is set immediately: a refresh mid-intro counts as seen, while
+        // a new tab starts with an empty sessionStorage and gets the intro.
+        (() => {
+          const root = document.documentElement;
+          const key = 'rizky-intro-seen';
+          let seen = false;
+
+          try {
+            seen = window.sessionStorage.getItem(key) === '1';
+          } catch {
+            // Storage blocked: fall back to showing the intro on every load.
+          }
+
+          if (seen) {
+            root.dataset.intro = 'skip';
+            return;
+          }
+
+          root.dataset.intro = 'show';
+
+          try {
+            window.sessionStorage.setItem(key, '1');
+          } catch {
+            // Same fallback as above.
+          }
+
+          // Stop the browser (and Lenis) from restoring an old scroll offset
+          // once the intro ends. The thesis promises the hero, not the old page.
+          if ('scrollRestoration' in window.history) {
+            window.history.scrollRestoration = 'manual';
+          }
+
+          root.classList.add('intro-lock');
+          window.scrollTo(0, 0);
+
+          // Safety net: never leave the page hidden if load or the runner fails.
+          window.__introFallback = window.setTimeout(() => {
+            root.dataset.intro = 'done';
+            root.classList.remove('intro-lock');
+            if ('scrollRestoration' in window.history) {
+              window.history.scrollRestoration = 'auto';
+            }
+            const content = document.querySelector('[data-page-content]');
+            if (content) content.inert = false;
+            window.scrollTo(0, 0);
+            window.dispatchEvent(new CustomEvent('intro:done', { detail: { hash: '' } }));
+          }, 10000);
+        })();
+      </script>
+    )}
+
     {staticReveal && (
       <script is:inline>
         document.documentElement.dataset.motion = 'on';
@@ -94,7 +151,23 @@ const {
     />
   </head>
   <body id="top" class="min-h-screen bg-background text-foreground font-ui antialiased">
-    <slot />
+    <div data-page-content>
+      <slot />
+    </div>
+
+    {intro && (
+      <div class="intro-overlay" data-intro-overlay aria-hidden="true">
+        <div class="intro-band"></div>
+        <div class="intro-band"></div>
+        <div class="intro-band">
+          <div class="intro-loader">
+            <span class="intro-mark">{hero.brand}</span>
+            <span class="intro-rule" data-intro-rule></span>
+            <span class="intro-status">memuat</span>
+          </div>
+        </div>
+      </div>
+    )}
 
     <script is:inline>
       (() => {
@@ -174,6 +247,104 @@ const {
         syncControls();
       })();
     </script>
+
+    {intro && (
+      <script is:inline>
+        (() => {
+          const root = document.documentElement;
+          if (root.dataset.intro !== 'show') return;
+
+          const content = document.querySelector('[data-page-content]');
+          if (content) content.inert = true;
+
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const rule = document.querySelector('[data-intro-rule]');
+
+          if (rule) {
+            if (reduceMotion) {
+              rule.style.transform = 'scaleX(1)';
+            } else {
+              window.requestAnimationFrame(() => {
+                rule.style.transition = 'transform 700ms linear';
+                rule.style.transform = 'scaleX(1)';
+              });
+            }
+          }
+
+          const startedAt = performance.now();
+          const MIN_HOLD = 700;
+          const REDUCED_TAIL = 260;
+          // Curtain clears at 680ms, hero holds empty for 300ms, then the
+          // last drop (portrait) settles around 1.94s.
+          const FULL_TAIL = 2000;
+          let finished = false;
+
+          const scrollInstant = (top) => {
+            const style = root.style;
+            const previous = style.scrollBehavior;
+            style.scrollBehavior = 'auto';
+            window.scrollTo(0, top);
+            style.scrollBehavior = previous;
+          };
+
+          const finish = () => {
+            if (finished) return;
+            finished = true;
+            window.clearTimeout(window.__introFallback);
+
+            root.dataset.intro = 'done';
+            root.classList.remove('intro-lock');
+
+            if ('scrollRestoration' in window.history) {
+              window.history.scrollRestoration = 'auto';
+            }
+            if (content) content.inert = false;
+
+            let hash = '';
+            let target = null;
+
+            if (window.location.hash.length > 1) {
+              hash = window.location.hash;
+              try {
+                target = document.querySelector(hash);
+              } catch {
+                target = null;
+              }
+            }
+
+            if (target) {
+              const style = root.style;
+              const previous = style.scrollBehavior;
+              style.scrollBehavior = 'auto';
+              target.scrollIntoView({ block: 'start' });
+              style.scrollBehavior = previous;
+            } else {
+              scrollInstant(0);
+            }
+
+            window.dispatchEvent(new CustomEvent('intro:done', { detail: { hash } }));
+          };
+
+          const start = () => {
+            // The safety net may have already finished the intro.
+            if (root.dataset.intro !== 'show') return;
+            root.dataset.intro = 'running';
+            window.setTimeout(finish, reduceMotion ? REDUCED_TAIL : FULL_TAIL);
+          };
+
+          const afterLoad = () => {
+            const elapsed = performance.now() - startedAt;
+            window.setTimeout(start, Math.max(0, MIN_HOLD - elapsed));
+          };
+
+          if (document.readyState === 'complete') {
+            afterLoad();
+          } else {
+            window.addEventListener('load', afterLoad, { once: true });
+          }
+        })();
+      </script>
+    )}
 
     {staticReveal && (
       <script is:inline>
