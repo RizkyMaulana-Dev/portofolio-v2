@@ -43,7 +43,7 @@ export interface VideoFeedContent {
 
 // Placeholder feed. Replace the artwork and copy when the real TikTok posts are ready.
 export const videos: VideoFeedContent = {
-  enabled: true,
+  enabled: false,
   eyebrow: 'Video feed - TikTok',
   heading: ['Life, in', 'vertical.'],
   intro:
