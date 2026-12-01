@@ -50,7 +50,7 @@ export interface AboutContent {
 }
 
 export const about: AboutContent = {
-  eyebrow: "About — Capabilities",
+  eyebrow: "About - Capabilities",
   heading: ["Skills &", "full stack."],
   skillGroups: [
     {
@@ -76,7 +76,7 @@ export const about: AboutContent = {
     label: "Toolkit",
   },
   fullstack: {
-    label: "Full stack — end to end",
+    label: "Full stack - end to end",
     heading: ["From interface", "to deployment."],
     note: "8 projects · 16 credentials · 15+ shipped",
     stages: [
@@ -90,14 +90,14 @@ export const about: AboutContent = {
       {
         title: "Application",
         summary:
-          "Laravel, PHP, Node.js, and REST APIs — auth, admin flows, and business logic.",
+          "Laravel, PHP, Node.js, and REST APIs - auth, admin flows, and business logic.",
         proof: "Web + programming credentials",
         accent: "lime",
       },
       {
         title: "Data",
         summary:
-          "MySQL, PostgreSQL, Prisma, and Supabase — schemas, relations, and row-level security.",
+          "MySQL, PostgreSQL, Prisma, and Supabase - schemas, relations, and row-level security.",
         proof: "8 projects with custom schemas",
         accent: "sky",
       },
@@ -116,7 +116,7 @@ export const about: AboutContent = {
     note: "16 certificates · 2023–2026",
     items: [
       {
-        title: "Program Praktik Kerja Lapangan (PKL) — Game Developer",
+        title: "Program Praktik Kerja Lapangan (PKL) - Game Developer",
         issuer: "Gamelab Indonesia / Educa Studio",
         mark: "G",
         year: "2026",
@@ -225,7 +225,7 @@ export const about: AboutContent = {
         featured: true,
       },
       {
-        title: "Xpresso ACP Lite — Web Programming",
+        title: "Xpresso ACP Lite - Web Programming",
         issuer: "LearningX / Axioo School",
         mark: "L",
         year: "2024",
@@ -238,7 +238,7 @@ export const about: AboutContent = {
         featured: true,
       },
       {
-        title: "Xpresso ACP Lite — Mobile Application Development",
+        title: "Xpresso ACP Lite - Mobile Application Development",
         issuer: "LearningX / Axioo School",
         mark: "L",
         year: "2024",
@@ -250,7 +250,7 @@ export const about: AboutContent = {
         accent: "violet",
       },
       {
-        title: "Xpresso ACP Lite — Python Programming",
+        title: "Xpresso ACP Lite - Python Programming",
         issuer: "LearningX / Axioo School",
         mark: "L",
         year: "2024",
@@ -262,7 +262,7 @@ export const about: AboutContent = {
         accent: "lime",
       },
       {
-        title: "Xpresso ACP Lite — UI/UX Design and Development",
+        title: "Xpresso ACP Lite - UI/UX Design and Development",
         issuer: "LearningX / Axioo School",
         mark: "L",
         year: "2024",

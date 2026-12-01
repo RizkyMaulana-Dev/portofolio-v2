@@ -148,7 +148,7 @@ function FeaturedVideo({
       <a
         id="showreel"
         href={href}
-        aria-label={`${entry.title} — ${label}`}
+        aria-label={`${entry.title} - ${label}`}
         className="video-feed-card group bg-surface focus-visible:ring-ring relative block scroll-mt-24 overflow-hidden rounded-[28px] border border-[var(--color-border)] shadow-[0_30px_90px_-64px_rgb(0_0_0/0.55)] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <div className="relative aspect-[9/16] w-full overflow-hidden">
@@ -160,7 +160,7 @@ function FeaturedVideo({
               playsInline
               preload="metadata"
               className="absolute inset-0 h-full w-full object-cover"
-              aria-label={`${entry.title} — video preview`}
+              aria-label={`${entry.title} - video preview`}
             />
           ) : (
             <div className="absolute inset-0 transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.035] group-hover:blur-[7px] group-focus-visible:scale-[1.035] group-focus-visible:blur-[7px]">
@@ -268,7 +268,7 @@ function ClipRow({
               playsInline
               preload="metadata"
               className="absolute inset-0 h-full w-full object-cover"
-              aria-label={`${clip.title} — video preview`}
+              aria-label={`${clip.title} - video preview`}
             />
           ) : (
             <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
@@ -313,6 +313,8 @@ function ClipRow({
 
 export function Videos() {
   const { videos } = useSiteContent();
+  if (videos.enabled === false) return null;
+
   const [featured, ...moreClips] = videos.clips;
   if (!featured) return null;
 

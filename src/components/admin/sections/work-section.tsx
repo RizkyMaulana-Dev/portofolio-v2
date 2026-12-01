@@ -56,7 +56,7 @@ function createProject(): Project {
 
 function TagList({ tags }: { tags: string[] }) {
   if (tags.length === 0) {
-    return <span className="text-foreground/35">—</span>;
+    return <span className="text-foreground/35">-</span>;
   }
 
   return (
@@ -333,7 +333,7 @@ export function WorkSection({ section, value, onSave, onReset }: SectionEditorPr
                   </span>
                 ) : null}
                 {!project.cover && !project.gallery?.length ? (
-                  <span className="text-[9px] text-foreground/35">—</span>
+                  <span className="text-[9px] text-foreground/35">-</span>
                 ) : null}
               </span>
             ),
@@ -362,12 +362,12 @@ export function WorkSection({ section, value, onSave, onReset }: SectionEditorPr
             className="md:col-span-2"
           />
           <TextField
-            label="Heading — baris 1"
+            label="Heading - baris 1"
             value={draft.heading[0]}
             onChange={(next) => updateHeading(0, next)}
           />
           <TextField
-            label="Heading — baris 2"
+            label="Heading - baris 2"
             value={draft.heading[1]}
             onChange={(next) => updateHeading(1, next)}
           />

@@ -133,7 +133,7 @@ function ClipDetail({ clip }: { clip: VideoClip }) {
         { label: "Mark", value: clip.mark },
         { label: "Accent", value: clip.accent },
         { label: "Bentuk artwork", value: clip.visual },
-        { label: "Video URL", value: clip.videoSrc || "—", full: true },
+        { label: "Video URL", value: clip.videoSrc || "-", full: true },
         { label: "Likes", value: String(clip.likes) },
         { label: "Shares", value: String(clip.shares) },
         { label: "Comments", value: `${clip.comments.length} komentar` },
@@ -250,6 +250,19 @@ export function VideosSection({
         description="Copy section video di homepage. Buka hanya saat perlu mengubah teks section."
       >
         <div className="grid gap-4 md:grid-cols-2">
+          <SelectField
+            label="Tampilkan section"
+            value={draft.enabled === false ? "off" : "on"}
+            onChange={(next) =>
+              setDraft((current) => ({ ...current, enabled: next === "on" }))
+            }
+            options={[
+              { value: "on", label: "Tampil" },
+              { value: "off", label: "Disembunyikan" },
+            ]}
+            hint="Disembunyikan hanya menyembunyikan section di homepage; konten tetap tersimpan."
+            className="md:col-span-2"
+          />
           <TextField
             label="Eyebrow"
             value={draft.eyebrow}
@@ -257,12 +270,12 @@ export function VideosSection({
             className="md:col-span-2"
           />
           <TextField
-            label="Heading — baris 1"
+            label="Heading - baris 1"
             value={draft.heading[0]}
             onChange={(next) => updateHeading(0, next)}
           />
           <TextField
-            label="Heading — baris 2"
+            label="Heading - baris 2"
             value={draft.heading[1]}
             onChange={(next) => updateHeading(1, next)}
           />

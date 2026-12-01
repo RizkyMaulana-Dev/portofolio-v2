@@ -1,13 +1,38 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useSpring,
+  useTransform,
+  type MotionStyle,
+  type MotionValue,
+} from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { withBase } from "@/lib/paths";
 import type { Project, WorkAccent } from "@/content/work";
 import { useSiteContent } from "@/lib/site-content";
-import { Reveal, RevealLine, useReveal } from "@/components/motion/reveal";
+import { RevealLine } from "@/components/motion/reveal";
 import { SectionPattern } from "@/components/ui/section-pattern";
+import { useSectionProgressValue } from "@/lib/use-section-progress";
+import { useStageSize } from "@/lib/use-stage-size";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
+
+const INTRO_SVH = 80;
+const STEP_SVH = 38;
+
+/* The row of cards reads as one wall receding to the right: every slot back
+   adds depth and yaw, so the panels line up along a single vanishing point
+   (set as perspective-origin on .work-viewport). */
+interface ScrollDriver {
+  scrollTo: (target: number, options?: { duration?: number }) => void;
+}
+
+const WALL_YAW = 16; // degrees of yaw per slot of distance
+const WALL_DEPTH = 480; // px of depth per slot of distance
+const WALL_RAMP = 0.12; // conveyor fraction over which the wall unfolds
 
 const WASH: Record<WorkAccent, string> = {
   violet: "bg-violet/55",
@@ -28,6 +53,45 @@ const GRID_STYLE = {
     "linear-gradient(to right, var(--color-pattern-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--color-pattern-grid) 1px, transparent 1px)",
   backgroundSize: "48px 48px",
 };
+
+interface WorkConfig {
+  visible: number;
+  steps: number;
+  introFraction: number;
+  stagger: number;
+  lift: number;
+}
+
+function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value));
+}
+
+function clampRange(min: number, value: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function useVisibleCards() {
+  const [visible, setVisible] = useState(2);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 768px)");
+    const update = () => setVisible(query.matches ? 2 : 1);
+
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return visible;
+}
+
+function useMounted() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
+
+  return mounted;
+}
 
 function CoverArt({ project }: { project: Project }) {
   if (project.visual === "halo") {
@@ -98,10 +162,12 @@ function ProjectCover({
   project,
   index,
   isPlaceholder,
+  className,
 }: {
   project: Project;
   index: number;
   isPlaceholder: boolean;
+  className?: string;
 }) {
   const cover = project.cover ? withBase(project.cover) : undefined;
   const hasCover = Boolean(cover);
@@ -109,16 +175,19 @@ function ProjectCover({
   return (
     <div
       aria-hidden="true"
-      className="relative aspect-[4/3] overflow-hidden rounded-[26px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[0_28px_70px_-56px_rgb(0_0_0/0.35)]"
+      className={cn(
+        "relative aspect-[4/3] overflow-hidden rounded-[26px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[0_28px_70px_-56px_rgb(0_0_0/0.35)]",
+        className
+      )}
     >
       {hasCover ? (
         <>
           <img
             src={cover}
             alt=""
-            loading="lazy"
+            loading={index < 2 ? "eager" : "lazy"}
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+            className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.035]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/0 to-black/65" />
         </>
@@ -157,7 +226,7 @@ function ProjectCover({
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-4 md:inset-x-6 md:bottom-5">
         <span
           className={cn(
-            "font-display text-[2.4rem] italic leading-none drop-shadow-sm",
+            "font-display text-[2.4rem] italic leading-none drop-shadow-sm md:text-[2.8rem]",
             hasCover ? "text-white/90" : "text-foreground/80"
           )}
         >
@@ -182,200 +251,450 @@ function ProjectCover({
   );
 }
 
-function ProjectCard({
+function WorkCardBody({
+  project,
+  isPlaceholder,
+}: {
+  project: Project;
+  isPlaceholder: boolean;
+}) {
+  return (
+    <div className="work-card-body mt-4 border-t border-[var(--color-border)] md:mt-5">
+      <div className="px-6 pt-3 md:px-10 md:pt-4 lg:px-16">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[9px] font-medium uppercase tracking-[0.18em] text-muted-foreground md:text-[10px]">
+            {project.category}
+            <span aria-hidden="true" className="mx-2 text-muted-foreground/40">
+              /
+            </span>
+            {project.year}
+          </p>
+          <h3 className="mt-1.5 font-display text-[1.35rem] leading-[0.95] tracking-[-0.01em] md:text-[1.65rem]">
+            {project.title}
+          </h3>
+        </div>
+
+        {isPlaceholder ? (
+          <span
+            aria-hidden="true"
+            className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] text-foreground/35"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          </span>
+        ) : (
+          <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] text-foreground/60 transition-colors duration-300 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background">
+            <ArrowUpRight
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        )}
+      </div>
+
+      <p className="work-card-summary mt-2 line-clamp-2 max-w-[46ch] text-[12px] leading-relaxed text-muted-foreground md:text-[13px]">
+        {project.summary}
+      </p>
+
+      <ul className="work-card-tags mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground/80">
+        {project.tags.map((tag, tagIndex) => (
+          <li key={`${tag}-${tagIndex}`} className="flex items-center gap-3">
+            {tagIndex > 0 && (
+              <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-foreground/25" />
+            )}
+            {tag}
+          </li>
+        ))}
+      </ul>
+      </div>
+    </div>
+  );
+}
+
+function WorkCard({
   project,
   index,
-  stickyClass,
+  visible,
+  config,
+  progress,
+  align,
+  wall,
+  mounted,
+  reduced,
 }: {
   project: Project;
   index: number;
-  stickyClass: string;
+  visible: number;
+  config: { current: WorkConfig };
+  progress: MotionValue<number>;
+  align: MotionValue<number>;
+  wall: MotionValue<number>;
+  mounted: boolean;
+  reduced: boolean;
 }) {
-  const reveal = useReveal({
-    delay: Math.min(index * 0.06, 0.24),
-    distance: 28,
-    amount: 0.18,
+  const [inView, setInView] = useState(index < visible);
+
+  const relative = useTransform(progress, (p) => {
+    const c = config.current;
+    const conveyor =
+      c.steps === 0 ? 0 : clamp01((p - c.introFraction) / (1 - c.introFraction));
+    return index - conveyor * c.steps;
   });
 
+  const exit = useTransform(relative, (r) => clamp01(-r));
+
+  // Distance back along the wall (slots to the right) and how far the card has
+  // passed the camera on the left.
+  const recede = useTransform(relative, (r) => clampRange(0, r, 12));
+  const pass = exit;
+
+  const yaw = useTransform<number, number>(
+    [recede, pass, wall],
+    ([r, p, w]) => (-r * WALL_YAW + p * 10) * w
+  );
+  const z = useTransform<number, number>(
+    [recede, pass, wall],
+    ([r, p, w]) => (-r * WALL_DEPTH + p * 150) * w
+  );
+  const opacity = useTransform<number, number>([recede, pass], ([r, p]) =>
+    clampRange(0, 1 - clampRange(0, r - 1.1, 12) * 0.22 - p * 1.1, 1)
+  );
+  const y = useTransform(align, (a) => {
+    const c = config.current;
+    return index % 2 === 1 && index < c.visible ? c.stagger * (1 - a) : 0;
+  });
+
+  useMotionValueEvent(relative, "change", (r) => {
+    // Every card that has not yet passed the camera stays interactive, so the
+    // receding wall is hoverable/clickable too, not just the front pair.
+    const next = r > -0.99;
+    setInView((previous) => (previous === next ? previous : next));
+  });
+
+  useEffect(() => {
+    setInView(relative.get() > -0.99);
+  }, [relative]);
+
   const isPlaceholder = !project.href || project.href === "#";
+  const inert = mounted && !reduced && !inView;
 
-  const cardContent = (
+  const content = (
     <>
-      <ProjectCover project={project} index={index} isPlaceholder={isPlaceholder} />
-
-      <div className="mt-5 border-t border-[var(--color-border)] pt-4">
-        <div className="flex items-start justify-between gap-5">
-          <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-              {project.category}
-              <span aria-hidden="true" className="mx-2 text-muted-foreground/40">
-                /
-              </span>
-              {project.year}
-            </p>
-            <h3 className="mt-2 font-display text-[1.9rem] leading-[0.95] tracking-[-0.01em] md:text-[2.15rem]">
-              {project.title}
-            </h3>
-          </div>
-          {isPlaceholder ? (
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] text-foreground/35"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            </span>
-          ) : (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] text-foreground/60 transition-colors duration-300 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background">
-              <ArrowUpRight
-                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </span>
-          )}
-        </div>
-
-        <p className="mt-3 max-w-[44ch] text-[13px] leading-relaxed text-muted-foreground md:text-sm">
-          {project.summary}
-        </p>
-
-        <ul className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground/80">
-          {project.tags.map((tag, tagIndex) => (
-            <li key={`${tag}-${tagIndex}`} className="flex items-center gap-3">
-              {tagIndex > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="h-[3px] w-[3px] rounded-full bg-foreground/25"
-                />
-              )}
-              {tag}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ProjectCover project={project} index={index} isPlaceholder={isPlaceholder} className="work-cover" />
+      <WorkCardBody project={project} isPlaceholder={isPlaceholder} />
     </>
+  );
+
+  const cardClassName = cn(
+    "work-card group relative block bg-background focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
   );
 
   if (isPlaceholder) {
     return (
-      <motion.div {...reveal} className={cn("block bg-background", stickyClass)}>
-        {cardContent}
+      <motion.div
+        data-work-card=""
+        style={{ y, z, rotateY: yaw, opacity }}
+        className={cn(cardClassName, "cursor-default")}
+      >
+        {content}
       </motion.div>
     );
   }
 
   return (
     <motion.a
-      {...reveal}
+      data-work-card=""
       href={withBase(project.href)}
-      className={cn(
-        "group block bg-background focus-visible:z-10",
-        stickyClass
-      )}
+      style={{ y, z, rotateY: yaw, opacity }}
+      inert={inert}
+      className={cardClassName}
     >
-      {cardContent}
+      {content}
     </motion.a>
   );
 }
 
 export function Work() {
   const { work } = useSiteContent();
-  const leftProjects = work.projects
-    .map((project, index) => ({ project, index }))
-    .filter(({ index }) => index % 2 === 0);
-  const rightProjects = work.projects
-    .map((project, index) => ({ project, index }))
-    .filter(({ index }) => index % 2 === 1);
-  const projectCount = `${String(work.projects.length).padStart(2, "0")} projects`;
+  const wrapperRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rawProgress = useSectionProgressValue(wrapperRef, stageRef);
+  const smoothProgress = useSpring(rawProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.5,
+  });
+
+  const visible = useVisibleCards();
+  const { height } = useStageSize();
+  const mounted = useMounted();
+  const reduced = usePrefersReducedMotion();
+
+  const count = work.projects.length;
+  const visibleCount = Math.max(1, Math.min(visible, Math.max(1, count)));
+  // Conveyor travel in card slots: run until the last card reaches the front,
+  // then the landing ramp below centres it before the pin releases.
+  const steps = Math.max(0, count - 1);
+  const introFraction = steps === 0 ? 1 : INTRO_SVH / (INTRO_SVH + steps * STEP_SVH);
+  const stagger = clampRange(40, height * 0.08, 96);
+  const lift = clampRange(28, height * 0.055, 72);
+
+  const configRef = useRef<WorkConfig>({
+    visible: visibleCount,
+    steps,
+    introFraction,
+    stagger,
+    lift,
+  });
+  configRef.current = { visible: visibleCount, steps, introFraction, stagger, lift };
+
+  const align = useTransform(smoothProgress, (p) => {
+    const c = configRef.current;
+    return c.introFraction > 0 ? clamp01(p / c.introFraction) : 0;
+  });
+
+  const activeIndex = useTransform(rawProgress, (p) => {
+    const c = configRef.current;
+    if (c.steps === 0) return 0;
+    return clamp01((p - c.introFraction) / (1 - c.introFraction)) * c.steps;
+  });
+
+  const trackLift = useTransform(align, (a) => (1 - a) * configRef.current.lift);
+
+  // Final landing: over the last card slot, ease the track right by the empty
+  // side margin so the last card ends dead centre; the pin then releases.
+  const landing = useTransform(rawProgress, (p) => {
+    const c = configRef.current;
+    if (c.steps <= 0) return 0;
+    const conveyor = clamp01((p - c.introFraction) / (1 - c.introFraction));
+    const start = Math.max(0, (c.steps - 1) / c.steps);
+    const span = 1 - start;
+    return span <= 0 ? conveyor : clamp01((conveyor - start) / span);
+  });
+
+  // Inset padding at rest, easing to 0 exactly when the conveyor starts, so the
+  // intro cards sit a little off the screen edges and then run full-bleed.
+  const trackInset = useTransform(align, (a) => 1 - a);
+
+  // Wall unfolds over the first sliver of the conveyor so the intro keeps the
+  // flat staggered pair, then the row settles into a steep receding plane.
+  const wall = useTransform(smoothProgress, (p) => {
+    const c = configRef.current;
+    if (c.steps === 0) return 0;
+    const conveyor = clamp01((p - c.introFraction) / (1 - c.introFraction));
+    return clamp01(conveyor / WALL_RAMP);
+  });
+
+  const headerOpacity = useTransform(smoothProgress, (p) => {
+    const c = configRef.current;
+    const fadeDistance = Math.max(0.001, c.introFraction * 0.62);
+    return 1 - clamp01(p / fadeDistance);
+  });
+  const headerY = useTransform(headerOpacity, (o) => (1 - o) * -18);
+
+  const [current, setCurrent] = useState(1);
+
+  useMotionValueEvent(activeIndex, "change", (value) => {
+    const c = configRef.current;
+    const conveyor = c.steps === 0 ? 0 : value / c.steps;
+    const next = Math.min(
+      Math.max(1, count),
+      Math.round(conveyor * Math.max(0, count - 1)) + 1
+    );
+    setCurrent((previous) => (previous === next ? previous : next));
+  });
+
+  useEffect(() => {
+    setCurrent(1);
+  }, [count]);
+
+  // Scroll snapping: once the runway is pinned, ease the page to the nearest
+  // card slot after the user pauses, so one full card always settles in front
+  // and every card becomes hoverable/clickable in turn.
+  useEffect(() => {
+    if (reduced || steps === 0) return;
+    const el = wrapperRef.current;
+    const stage = stageRef.current;
+    if (!el || !stage) return;
+
+    const points = [
+      0,
+      ...Array.from(
+        { length: steps + 1 },
+        (_, k) => introFraction + (k / steps) * (1 - introFraction)
+      ),
+    ];
+
+    let timer = 0;
+    let animating = false;
+
+    const state = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = stage.getBoundingClientRect().height;
+      const travel = rect.height - vh;
+      if (travel <= 0) return null;
+      const p = Math.min(1, Math.max(0, -rect.top / travel));
+      const pinned = rect.top <= 0.5 && rect.bottom >= vh - 0.5;
+      return { p, travel, pinned };
+    };
+
+    const end = () => {
+      animating = false;
+    };
+
+    const settle = () => {
+      if (animating) return;
+      const s = state();
+      if (!s || !s.pinned) return;
+      let best = points[0];
+      for (const q of points) {
+        if (Math.abs(q - s.p) < Math.abs(best - s.p)) best = q;
+      }
+      const delta = (best - s.p) * s.travel;
+      if (Math.abs(delta) < 2) return;
+      animating = true;
+      window.addEventListener("scrollend", end, { once: true });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(end, 800);
+      const top = window.scrollY + delta;
+      const lenis = (window as unknown as { __lenis?: ScrollDriver }).__lenis;
+      if (lenis) lenis.scrollTo(top, { duration: 0.6 });
+      else window.scrollTo({ top, behavior: "smooth" });
+    };
+
+    const onScroll = () => {
+      if (animating) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 140);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", end);
+      window.clearTimeout(timer);
+    };
+  }, [reduced, steps, introFraction]);
+
+  const wrapperHeight = `calc(100svh + ${INTRO_SVH + steps * STEP_SVH}svh)`;
+  const projectCount = `${String(count).padStart(2, "0")} projects`;
+  const totalLabel = String(count).padStart(2, "0");
+  const currentLabel = String(current).padStart(2, "0");
 
   return (
     <section
       id="work"
+      ref={wrapperRef}
+      data-work-pin=""
       aria-labelledby="work-heading"
-      className="relative border-t border-[var(--color-border)]"
+      className="work-gallery relative border-t border-[var(--color-border)]"
+      style={{ height: wrapperHeight }}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-[16%] -top-40 h-[620px] w-[620px] rounded-full bg-[var(--color-blob-3)] opacity-35 blur-[160px]" />
-        <SectionPattern edge="right" variant="grid" />
-      </div>
+      <div
+        ref={stageRef}
+        data-work-stage=""
+        className="work-stage sticky top-0 h-svh overflow-hidden"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-[16%] -top-40 h-[620px] w-[620px] rounded-full bg-[var(--color-blob-3)] opacity-35 blur-[160px]" />
+          <SectionPattern edge="right" variant="grid" />
+        </div>
 
-      <div className="relative mx-auto max-w-[1280px] px-6 pt-20 pb-0 md:px-10 md:pt-28 md:pb-0 lg:px-16 lg:pt-32">
-        <header className="grid gap-8 border-b border-[var(--color-border)] pb-10 md:grid-cols-[minmax(0,1fr)_340px] md:items-end md:gap-12 md:pb-14 lg:gap-20">
-          <div>
-            <Reveal distance={10} amount={0.6}>
+        <div className="work-stage-inner relative flex h-full flex-col">
+          <header className="work-header pointer-events-none absolute inset-x-0 top-0 z-20">
+            <div className="w-full px-6 md:px-10 lg:px-16">
+            <div className="work-topbar flex items-center justify-between gap-4 pt-7 md:pt-9">
               <p className="flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.26em] text-muted-foreground">
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-foreground" />
                 {work.eyebrow}
               </p>
-            </Reveal>
-            <h2
-              id="work-heading"
-              className="mt-5 font-display text-[clamp(3.2rem,7vw,6.2rem)] font-normal leading-[0.87] tracking-[-0.03em]"
+              <p className="hidden text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70 md:block">
+                {work.period}
+              </p>
+            </div>
+
+            <motion.div
+              className="work-header-intro mt-5 md:mt-7"
+              style={{ opacity: headerOpacity, y: headerY }}
             >
-              <RevealLine>{work.heading[0]}</RevealLine>
-              <RevealLine delay={0.08}>
-                <em className="italic">{work.heading[1]}</em>
-              </RevealLine>
-            </h2>
+              <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_320px] md:items-end md:gap-12 lg:gap-20">
+                <h2
+                  id="work-heading"
+                  className="font-display text-[clamp(2.6rem,5vw,4.6rem)] font-normal leading-[0.9] tracking-[-0.025em]"
+                >
+                  <RevealLine>{work.heading[0]}</RevealLine>
+                  <RevealLine delay={0.08}>
+                    <em className="italic">{work.heading[1]}</em>
+                  </RevealLine>
+                </h2>
+
+                <div className="md:pb-1">
+                  <p className="max-w-[38ch] text-sm leading-relaxed text-muted-foreground">
+                    {work.intro}
+                  </p>
+                  <p className="mt-4 text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
+                    {projectCount} · {work.period}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+            </div>
+          </header>
+
+          <div className="work-viewport relative min-h-0 flex-1 overflow-hidden">
+            <motion.div
+              className="work-track"
+              data-single={count <= 1 ? 'true' : undefined}
+              style={
+                {
+                  "--work-shift": activeIndex,
+                  "--work-lift": trackLift,
+                  "--work-inset": trackInset,
+                  "--work-landing": landing,
+                } as unknown as MotionStyle
+              }
+            >
+              {work.projects.map((project, index) => (
+                <WorkCard
+                  key={`${project.title}-${index}`}
+                  project={project}
+                  index={index}
+                  visible={visibleCount}
+                  config={configRef}
+                  progress={smoothProgress}
+                  align={align}
+                  wall={wall}
+                  mounted={mounted}
+                  reduced={reduced}
+                />
+              ))}
+            </motion.div>
           </div>
 
-          <Reveal
-            className="flex flex-col gap-5 md:items-end md:pb-2 md:text-right"
-            delay={0.14}
-            distance={18}
-            amount={0.35}
-          >
-            <p className="max-w-[38ch] text-sm leading-relaxed text-muted-foreground">
-              {work.intro}
-            </p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
-              {projectCount} · {work.period}
-            </p>
-          </Reveal>
-        </header>
+          <footer className="work-footer pointer-events-none absolute inset-x-0 bottom-0 z-20">
+            <div className="w-full px-6 md:px-10 lg:px-16">
+            <div className="flex items-center gap-4 pb-6 md:gap-6 md:pb-8">
+              <p className="flex items-baseline gap-1.5 tabular-nums">
+                <span className="font-display text-lg leading-none">{currentLabel}</span>
+                <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  / {totalLabel}
+                </span>
+              </p>
 
-        {/* Mobile: one card at a time, each new card rising over the last. */}
-        <div className="mt-12 flex flex-col gap-14 md:hidden">
-          {work.projects.map((project, index) => (
-            <ProjectCard
-              key={`${project.title}-${index}`}
-              project={project}
-              index={index}
-              stickyClass="sticky top-4 motion-reduce:static"
-            />
-          ))}
-          {/* Keeps the final card pinned while the page scrolls out. */}
-          <div aria-hidden="true" className="h-[56svh] shrink-0 motion-reduce:hidden" />
+              <div className="relative h-px flex-1 overflow-hidden bg-[var(--color-border)]">
+                <motion.span
+                  className="absolute inset-y-0 left-0 w-full origin-left bg-foreground/60"
+                  style={{ scaleX: smoothProgress }}
+                />
+              </div>
+
+              <p className="hidden text-[10px] uppercase tracking-[0.18em] text-muted-foreground md:block">
+                Scroll
+              </p>
+            </div>
+            </div>
+          </footer>
         </div>
-
-        {/* Desktop: two staggered sticky columns. New cards ride over the old ones. */}
-        <div className="mt-16 hidden md:grid md:grid-cols-2 md:gap-x-8 lg:mt-20 lg:gap-x-14">
-          <div className="flex flex-col gap-20 lg:gap-24">
-            {leftProjects.map(({ project, index }) => (
-              <ProjectCard
-                key={`${project.title}-${index}`}
-                project={project}
-                index={index}
-                stickyClass="sticky top-16 lg:top-20 motion-reduce:static"
-              />
-            ))}
-            <div aria-hidden="true" className="h-[56svh] shrink-0 motion-reduce:hidden" />
-          </div>
-
-          <div className="flex flex-col gap-20 md:mt-20 lg:mt-28 lg:gap-24">
-            {rightProjects.map(({ project, index }) => (
-              <ProjectCard
-                key={`${project.title}-${index}`}
-                project={project}
-                index={index}
-                stickyClass="sticky top-24 lg:top-28 motion-reduce:static"
-              />
-            ))}
-            <div aria-hidden="true" className="h-[56svh] shrink-0 motion-reduce:hidden" />
-          </div>
-        </div>
-
-        {/* With reduced motion the stack is disabled, so close the section with breathing room. */}
-        <div aria-hidden="true" className="hidden h-20 motion-reduce:block" />
       </div>
     </section>
   );

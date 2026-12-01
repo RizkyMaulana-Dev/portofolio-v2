@@ -29,6 +29,8 @@ export interface VideoEntry {
 export type VideoClip = VideoEntry;
 
 export interface VideoFeedContent {
+  /** Homepage only. False hides the section without deleting its content. */
+  enabled?: boolean;
   eyebrow: string;
   heading: [string, string];
   intro: string;
@@ -41,11 +43,12 @@ export interface VideoFeedContent {
 
 // Placeholder feed. Replace the artwork and copy when the real TikTok posts are ready.
 export const videos: VideoFeedContent = {
-  eyebrow: 'Video feed — TikTok',
+  enabled: true,
+  eyebrow: 'Video feed - TikTok',
   heading: ['Life, in', 'vertical.'],
   intro:
-    'Process notes, studio fragments, and small observations—recorded vertically and posted before I overthink them.',
-  period: '2025—now',
+    'Process notes, studio fragments, and small observations, recorded vertically and posted before I overthink them.',
+  period: '2025 - now',
   feedHref: '/feed',
   feedLabel: 'View feed',
   handle: '@rizkymaulana',

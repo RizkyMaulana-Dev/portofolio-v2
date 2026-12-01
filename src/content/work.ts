@@ -47,10 +47,10 @@ export interface WorkContent {
 const image = (slug: string, file: string) => `/images/work/${slug}/${file}.webp`;
 
 export const work: WorkContent = {
-  eyebrow: "Selected work — 2024–2026",
+  eyebrow: "Selected work - 2024–2026",
   heading: ["Work worth", "a closer look."],
   intro:
-    "Case studies from full-stack products, internal tools, and game development — built from schema to screen, with the screenshots to show it.",
+    "Case studies from full-stack products, internal tools, and game development - built from schema to screen, with the screenshots to show it.",
   period: "2024–2026",
   projects: [
     {
@@ -224,7 +224,7 @@ export const work: WorkContent = {
       status: "completed",
     },
     {
-      title: "NITRO STATION — Gaming Station Booking Website",
+      title: "NITRO STATION - Gaming Station Booking Website",
       slug: "nitro-station",
       category: "Frontend / Booking",
       year: "2026",
@@ -252,7 +252,7 @@ export const work: WorkContent = {
       description:
         "Multi-page landing and booking site for a premium gaming-station brand, built pixel-faithful from Figma designs with a fully responsive layout and interactive booking flow.",
       problem:
-        "Brand gaming station premium membutuhkan website yang mampu menampilkan paket gaming (Core Squad, Nitro Elite, Family Plan), memfasilitasi registrasi member, dan proses reservasi unit secara online — dengan tampilan yang konsisten mengikuti desain Figma di semua ukuran layar, termasuk mobile.",
+        "Brand gaming station premium membutuhkan website yang mampu menampilkan paket gaming (Core Squad, Nitro Elite, Family Plan), memfasilitasi registrasi member, dan proses reservasi unit secara online - dengan tampilan yang konsisten mengikuti desain Figma di semua ukuran layar, termasuk mobile.",
       solution:
         "Membangun website statis multi-halaman (landing, register/login, unit reservation) yang mereplikasi desain Figma secara akurat: hero dengan ilustrasi isometric gaming setup, pricing tier dengan highlight Nitro Elite, testimoni, serta form reservasi interaktif dengan pemilihan paket, slider durasi, dan kuitansi akses yang menghitung total secara real-time. Seluruhnya responsif dari 320px hingga desktop tanpa horizontal scroll.",
       features: [
@@ -307,7 +307,7 @@ export const work: WorkContent = {
       status: "completed",
     },
     {
-      title: "OpenProgress — Transparent Project Tracking",
+      title: "OpenProgress - Transparent Project Tracking",
       slug: "openprogress",
       category: "Product / SaaS",
       year: "2026",
@@ -361,7 +361,7 @@ export const work: WorkContent = {
       status: "in-progress",
     },
     {
-      title: "Peyysupply — Streetwear & Thrift Store",
+      title: "Peyysupply - Streetwear & Thrift Store",
       slug: "peyysupply",
       category: "E-commerce / Fashion",
       year: "2026",
@@ -401,6 +401,57 @@ export const work: WorkContent = {
       ],
       liveUrl: "https://peyysupply.vercel.app",
       githubUrl: "https://github.com/RizkyMaulana-Dev/peyysupply",
+      status: "completed",
+    },
+    {
+      title: "BrowserKit - Client-Side Image, PDF & Developer Tools",
+      slug: "browserkit",
+      category: "Web app / Developer Tools",
+      year: "2026",
+      summary:
+        "A privacy-first suite of image, PDF, design, finance, and developer utilities that run entirely in the browser - no uploads, no tracking.",
+      tags: ["Astro", "React", "TypeScript", "Cloudflare"],
+      mark: "B",
+      href: "/work/browserkit/",
+      accent: "peach",
+      visual: "bars",
+      cover: image("browserkit", "cover"),
+      gallery: [
+        image("browserkit", "01-command-palette"),
+        image("browserkit", "02-image-converter"),
+        image("browserkit", "03-image-cropper-mobile"),
+        image("browserkit", "04-password-generator"),
+        image("browserkit", "05-qr-code-generator-mobile"),
+        image("browserkit", "06-text-diff-checker"),
+        image("browserkit", "07-text-diff-checker-mobile"),
+        image("browserkit", "08-home-mobile"),
+      ],
+      role: "Fullstack Developer",
+      description:
+        "Privacy-first collection of client-side image, PDF, design, finance, and developer utilities - every file is processed locally in the browser, with command-palette search, dark mode, and multi-language support.",
+      problem:
+        "Tool online populer untuk kompres gambar, konversi PDF, format JSON, dan generator lainnya hampir selalu memproses file di server. Pengguna harus mengunggah dokumen pribadi, menunggu antrean, dan tidak tahu apakah filenya disimpan. Selain itu, tool semacam ini biasanya tersebar di banyak situs berbeda dengan antarmuka dan pengalaman yang tidak konsisten.",
+      solution:
+        "Membangun BrowserKit, kumpulan tool yang seluruh pemrosesannya berjalan di browser memakai WebAssembly, Canvas, dan Web Crypto - file tidak pernah meninggalkan perangkat. Semua tool berada dalam satu aplikasi Astro dengan island React, registry tool yang tervalidasi saat build, pencarian command palette (Ctrl/Cmd + K), filter kategori, favorit, recently used, dark mode, serta antarmuka multi-bahasa. Situs dideploy ke Cloudflare Workers dengan sitemap dan SEO per tool.",
+      features: [
+        "Pemrosesan 100% client-side: WebAssembly, Canvas, dan Web Crypto",
+        "Tool image: compress, convert, resize, crop, enhance, batch watermark & EXIF scrubber",
+        "Tool PDF: merge & split, image to PDF",
+        "Dev tools: JSON formatter, JWT decoder, text diff",
+        "Generator: QR code (PNG/SVG) dan password kriptografis",
+        "Design & finance: contrast palette, fluid typography, margin marketplace, PPh 21",
+        "Command palette (Ctrl/Cmd + K), filter kategori, favorit, recently used",
+        "Registry tool tervalidasi saat build dengan Zod",
+        "Antarmuka multi-bahasa dan dark mode",
+        "Sitemap dan metadata SEO per tool",
+      ],
+      approach: [
+        "Island React di dalam Astro agar halaman tetap ringan",
+        "Registry tool sebagai satu sumber untuk routing, pencarian, dan sitemap",
+        "Validasi schema Zod saat build untuk mencegah entri tool yang rusak",
+        "Deploy statis ke Cloudflare Workers",
+      ],
+      liveUrl: "https://browserkit.my.id",
       status: "completed",
     },
   ],

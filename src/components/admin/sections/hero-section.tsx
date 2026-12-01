@@ -148,12 +148,12 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
           />
           <div className="hidden md:block" />
           <TextField
-            label="Headline — baris 1"
+            label="Headline - baris 1"
             value={draft.headline[0]}
             onChange={(next) => setHeadline(0, next)}
           />
           <TextField
-            label="Headline — baris 2"
+            label="Headline - baris 2"
             value={draft.headline[1]}
             onChange={(next) => setHeadline(1, next)}
           />
@@ -164,7 +164,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             className="md:col-span-2"
           />
           <TextField
-            label="CTA utama — label"
+            label="CTA utama - label"
             value={draft.ctaPrimary.label}
             onChange={(label) =>
               setDraft((current) => ({
@@ -174,7 +174,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             }
           />
           <TextField
-            label="CTA utama — link"
+            label="CTA utama - link"
             value={draft.ctaPrimary.href}
             onChange={(href) =>
               setDraft((current) => ({
@@ -184,7 +184,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             }
           />
           <TextField
-            label="CTA sekunder — label"
+            label="CTA sekunder - label"
             value={draft.ctaSecondary.label}
             onChange={(label) =>
               setDraft((current) => ({
@@ -194,7 +194,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             }
           />
           <TextField
-            label="CTA sekunder — link"
+            label="CTA sekunder - link"
             value={draft.ctaSecondary.href}
             onChange={(href) =>
               setDraft((current) => ({
@@ -210,7 +210,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             className="md:col-span-2"
           />
           <TextField
-            label="Tagline — baris 1"
+            label="Tagline - baris 1"
             value={draft.tagline[0]}
             onChange={(next) =>
               setDraft((current) => {
@@ -221,7 +221,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             }
           />
           <TextField
-            label="Tagline — baris 2"
+            label="Tagline - baris 2"
             value={draft.tagline[1]}
             onChange={(next) =>
               setDraft((current) => {
@@ -239,7 +239,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             className="md:col-span-2"
           />
           <TextField
-            label="Navbar CTA — label"
+            label="Navbar CTA - label"
             value={draft.navCta.label}
             onChange={(label) =>
               setDraft((current) => ({
@@ -249,7 +249,7 @@ export function HeroSection({ section, value, onSave, onReset }: SectionEditorPr
             }
           />
           <TextField
-            label="Navbar CTA — link"
+            label="Navbar CTA - link"
             value={draft.navCta.href}
             onChange={(href) =>
               setDraft((current) => ({

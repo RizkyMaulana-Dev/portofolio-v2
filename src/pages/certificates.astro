@@ -10,8 +10,8 @@ const issuers = [...new Set(certificates.map((certificate) => certificate.issuer
 ---
 
 <PageLayout
-  title="Credentials — Rizky Maulana"
-  description="16 sertifikat Cisco, Gamelab Indonesia, dan LearningX — cybersecurity, pengembangan game, pemrograman, dan desain."
+  title="Credentials - Rizky Maulana"
+  description="16 sertifikat Cisco, Gamelab Indonesia, dan LearningX - cybersecurity, pengembangan game, pemrograman, dan desain."
   active="about"
 >
   <div class="mx-auto max-w-[1280px] px-6 pb-24 pt-10 md:px-10 md:pb-32 md:pt-16 lg:px-16 lg:pt-20">
@@ -37,7 +37,7 @@ const issuers = [...new Set(certificates.map((certificate) => certificate.issuer
           Proof of <span class="italic">the work.</span>
         </h1>
         <p class="mt-6 max-w-[58ch] text-sm leading-relaxed text-foreground/65 md:text-base">
-          Kumpulan sertifikat dari Cisco Networking Academy, Gamelab Indonesia, dan LearningX —
+          Kumpulan sertifikat dari Cisco Networking Academy, Gamelab Indonesia, dan LearningX,
           mulai dari keamanan siber dan pemrograman sampai game development dan UI/UX.
         </p>
       </div>
@@ -68,10 +68,11 @@ const issuers = [...new Set(certificates.map((certificate) => certificate.issuer
         </p>
       </div>
 
-      <div class="mt-7 grid gap-5 md:grid-cols-2">
+      <div class="mt-7 grid gap-5 md:grid-cols-2" data-swarm>
         {certificates.map((certificate, index) => (
           <article
             data-reveal-static
+            data-swarm-item
             style={`--reveal-delay: ${Math.min(index * 40, 240)}ms`}
             class="group flex flex-col overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)]"
           >
@@ -159,4 +160,11 @@ const issuers = [...new Set(certificates.map((certificate) => certificate.issuer
       </div>
     </footer>
   </div>
+
+  <script>
+    import { createSwarm } from '../lib/swarm';
+
+    const grid = document.querySelector('[data-swarm]');
+    if (grid instanceof HTMLElement) createSwarm(grid);
+  </script>
 </PageLayout>

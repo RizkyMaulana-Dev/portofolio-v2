@@ -355,7 +355,7 @@ export function AboutSection({ section, value, onSave, onReset }: SectionEditorP
                     Ya
                   </span>
                 ) : (
-                  <span className="text-[9px] text-foreground/35">—</span>
+                  <span className="text-[9px] text-foreground/35">-</span>
                 ),
             },
           ]}
@@ -441,12 +441,12 @@ export function AboutSection({ section, value, onSave, onReset }: SectionEditorP
             className="md:col-span-2"
           />
           <TextField
-            label="Heading — baris 1"
+            label="Heading - baris 1"
             value={draft.heading[0]}
             onChange={(next) => updateHeading(0, next)}
           />
           <TextField
-            label="Heading — baris 2"
+            label="Heading - baris 2"
             value={draft.heading[1]}
             onChange={(next) => updateHeading(1, next)}
           />
@@ -486,12 +486,12 @@ export function AboutSection({ section, value, onSave, onReset }: SectionEditorP
               }
             />
             <TextField
-              label="Heading — baris 1"
+              label="Heading - baris 1"
               value={draft.certificates.heading[0]}
               onChange={(next) => updateCertificateHeading(0, next)}
             />
             <TextField
-              label="Heading — baris 2"
+              label="Heading - baris 2"
               value={draft.certificates.heading[1]}
               onChange={(next) => updateCertificateHeading(1, next)}
             />

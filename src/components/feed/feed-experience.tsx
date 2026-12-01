@@ -240,7 +240,7 @@ function FeedExperienceView({ videos }: { videos: VideoFeedContent }) {
   async function shareClip(clip: VideoClip) {
     const shareUrl = getClipShareUrl(clip.slug, window.location.href);
     const payload = {
-      title: `${clip.title} — Rizky Maulana`,
+      title: `${clip.title} - Rizky Maulana`,
       text: clip.description,
       url: shareUrl,
     };

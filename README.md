@@ -95,13 +95,13 @@ public/
 
 ## Tech Stack
 
-- **Astro 5** — SSG + Islands untuk performa maksimal
-- **React 19** — Client-side interactivity (motion, lenis)
-- **motion/react** — Animasi berbasis spring & scroll
-- **lenis** — Smooth scroll
-- **Tailwind CSS v4** — Utility-first styling
-- **shadcn/ui-style** — Component design system
-- **Express + MySQL** — CMS lokal, draft, revisi, dan upload media
+- **Astro 5**  SSG + Islands untuk performa maksimal
+- **React 19**  Client-side interactivity (motion, lenis)
+- **motion/react**  Animasi berbasis spring & scroll
+- **lenis**  Smooth scroll
+- **Tailwind CSS v4**  Utility-first styling
+- **shadcn/ui-style**  Component design system
+- **Express + MySQL**  CMS lokal, draft, revisi, dan upload media
 
 ## Keputusan (decisions)
 

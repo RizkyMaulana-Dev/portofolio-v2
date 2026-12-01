@@ -1,4 +1,4 @@
-# PRD.md — Hero Section Portfolio (Fase 1)
+# PRD.md  Hero Section Portfolio (Fase 1)
 
 > **Untuk Claude Code.** Baca `DESIGN.md` terlebih dahulu, lalu dokumen ini. Kerjakan **hanya hero section** (Fase 1). Jangan membuat section lain. Ikuti urutan tugas di §10 dan berhenti setelah checklist §11 terpenuhi.
 
@@ -181,7 +181,7 @@ export const hero = {
 ## 11. Kriteria Penerimaan (Definition of Done)
 
 - [ ] `pnpm build` dan `pnpm lint` bersih tanpa error/warning.
-- [ ] Di 1440×900: tampilan menyerupai referensi — headline serif dengan baris kedua italic, kartu samping kiri/kanan, cincin kartu di sekitar kepala.
+- [ ] Di 1440×900: tampilan menyerupai referensi  headline serif dengan baris kedua italic, kartu samping kiri/kanan, cincin kartu di sekitar kepala.
 - [ ] Scroll hero dari atas ke bawah membuat kartu berputar ±1,5 putaran; scroll balik memutar mundur dengan mulus.
 - [ ] Kartu terlihat melewati **depan dan belakang** kepala; ada momen dua kartu saling tumpang tindih.
 - [ ] Saat scroll berhenti, kartu, blob, bintang, dan kartu samping tetap bergerak halus (tidak diam kaku).

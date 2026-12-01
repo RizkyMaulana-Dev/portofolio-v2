@@ -28,7 +28,7 @@ export function getClipEmbedCode(clip: VideoClip, origin: string): string {
 
   return `<iframe
   src="${base}${embedPath}"
-  title="${title} — Rizky Maulana"
+  title="${title} - Rizky Maulana"
   width="390"
   height="700"
   style="border:0"

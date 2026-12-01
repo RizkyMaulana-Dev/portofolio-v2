@@ -445,7 +445,7 @@ export function DetailGrid({
               {field.label}
             </dt>
             <dd className="mt-1.5 break-words text-sm leading-relaxed text-foreground/75">
-              {empty ? <span className="text-foreground/35">—</span> : field.value}
+              {empty ? <span className="text-foreground/35">-</span> : field.value}
             </dd>
           </div>
         );

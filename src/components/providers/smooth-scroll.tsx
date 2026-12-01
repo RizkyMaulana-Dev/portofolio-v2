@@ -18,6 +18,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       touchMultiplier: 2,
     });
 
+    // Expose the instance so section-level controls (e.g. the work gallery
+    // scroll snap) can request programmatic scrolls through Lenis.
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+
     // The homepage intro owns the scroll until it finishes: keep Lenis parked
     // at the top, then hand control back on `intro:done` (respecting a hash).
     const introState = document.documentElement.dataset.intro;
@@ -56,6 +60,9 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
     return () => {
       window.removeEventListener("intro:done", onIntroDone);
+      if ((window as unknown as { __lenis?: Lenis }).__lenis === lenis) {
+        delete (window as unknown as { __lenis?: Lenis }).__lenis;
+      }
       lenis.destroy();
     };
   }, []);

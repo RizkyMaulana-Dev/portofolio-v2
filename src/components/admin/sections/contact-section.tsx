@@ -219,12 +219,12 @@ export function ContactSection({ section, value, onSave, onReset }: SectionEdito
             onChange={(availability) => setDraft((current) => ({ ...current, availability }))}
           />
           <TextField
-            label="Footer heading — baris 1"
+            label="Footer heading - baris 1"
             value={draft.footerHeading[0]}
             onChange={(next) => updateHeading(0, next)}
           />
           <TextField
-            label="Footer heading — baris 2"
+            label="Footer heading - baris 2"
             value={draft.footerHeading[1]}
             onChange={(next) => updateHeading(1, next)}
             hint="Baris kedua tampil miring."

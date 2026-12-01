@@ -6,7 +6,7 @@ import { HeroNavbar } from "./hero-navbar";
 import { HeroCopy } from "./hero-copy";
 import { HeroHead } from "./hero-head";
 import { OrbitCards } from "./orbit-cards";
-import { AmbientBackground } from "./ambient-background";
+import { WarpLens } from "./warp-lens";
 import { SectionPattern } from "@/components/ui/section-pattern";
 import { SideNotes } from "./side-notes";
 import { TrustBadge } from "./trust-badge";
@@ -15,6 +15,7 @@ import { StickerBadge } from "./sticker-badge";
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const { hero } = useSiteContent();
 
   return (
@@ -26,12 +27,13 @@ export function Hero() {
       aria-label="Hero"
     >
       <div
+        ref={viewportRef}
         className="relative sticky top-0 h-svh overflow-hidden flex flex-col"
         style={{ willChange: "transform" }}
       >
         {/* Background */}
         <div className="absolute inset-0 bg-[var(--color-background)]" aria-hidden="true" />
-        <AmbientBackground />
+        <WarpLens viewportRef={viewportRef} />
         <SectionPattern edge="left" variant="grid" className="opacity-50" />
 
         {/* Navbar */}

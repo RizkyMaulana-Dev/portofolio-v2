@@ -20,6 +20,26 @@ const DOT: Record<Accent, string> = {
   rose: "bg-rose",
 };
 
+// Proficiency label shown on hover, keyed by skill name (fallen back to
+// "Intermediate" for any skill the CMS adds that is not listed here).
+const SKILL_LEVEL: Record<string, string> = {
+  React: "Intermediate",
+  "Next.js": "Intermediate",
+  TypeScript: "Intermediate",
+  "Tailwind CSS": "Expert",
+  "Phaser.js / Unity": "Junior",
+  Laravel: "Intermediate",
+  PHP: "Intermediate",
+  "Node.js": "Intermediate",
+  "REST API": "Intermediate",
+  MySQL: "ExpeIntermediatert",
+  PostgreSQL: "Intermediate",
+  "Git & GitHub": "Intermediate",
+  "Linux / VPS": "Intermediate",
+  Figma: "Intermediate",
+  "AI automation": "Intermediate",
+};
+
 export function About() {
   const wrapperRef = useRef<HTMLElement>(null);
   const progress = useSectionProgress(wrapperRef);
@@ -49,9 +69,9 @@ export function About() {
           className="pointer-events-none absolute -bottom-40 left-[-16%] h-[440px] w-[440px] rounded-full bg-[var(--color-blob-1)] opacity-40 blur-[150px]"
         />
 
-        <SectionPattern edge="left" variant="grid" />
+        <SectionPattern edge="full" variant="grid" interactive />
 
-        {/* Pinned header — never covered by the credential sheet */}
+        {/* Pinned header - never covered by the credential sheet */}
         <header className="relative z-20 shrink-0">
           <div className="mx-auto flex max-w-[1280px] items-start justify-between gap-8 px-6 pb-5 pt-9 md:px-10 md:pb-7 md:pt-11 lg:px-16 lg:pt-14">
             <div>
@@ -128,16 +148,21 @@ export function About() {
                     {group.skills.map((skill, skillIndex) => (
                       <li
                         key={`${skill}-${skillIndex}`}
-                        className="group flex items-baseline justify-between gap-3 border-b border-[var(--color-border)] py-1.5 md:py-2.5"
+                        className="group -mx-2 flex items-baseline justify-between gap-3 border-b border-[var(--color-border)] px-2 py-1.5 transition-colors duration-[250ms] ease-out hover:bg-foreground hover:text-background md:py-2.5"
                       >
-                        <span className="text-[13px] leading-snug text-foreground md:text-[14px]">
+                        <span className="text-[13px] leading-snug text-foreground transition-colors duration-[250ms] ease-out group-hover:text-background md:text-[14px]">
                           {skill}
                         </span>
                         <span
                           aria-hidden="true"
-                          className="hidden font-display text-[11px] text-muted-foreground/40 transition-colors duration-300 group-hover:text-muted-foreground/80 md:inline"
+                          className="hidden font-display text-[11px] text-muted-foreground/40 transition-colors duration-[250ms] ease-out group-hover:text-background md:inline"
                         >
-                          {String(skillIndex + 1).padStart(2, "0")}
+                          <span className="group-hover:hidden">
+                            {String(skillIndex + 1).padStart(2, "0")}
+                          </span>
+                          <span className="hidden uppercase tracking-[0.12em] group-hover:inline">
+                            {SKILL_LEVEL[skill] ?? "Intermediate"}
+                          </span>
                         </span>
                       </li>
                     ))}
@@ -147,7 +172,7 @@ export function About() {
             </div>
           </div>
 
-          {/* Full-stack path — slides up with scroll, stopping below the title */}
+          {/* Full-stack path - slides up with scroll, stopping below the title */}
           <motion.section
             id="certificates"
             aria-labelledby="certificates-heading"
@@ -158,7 +183,7 @@ export function About() {
               "shadow-[0_-32px_64px_-40px_rgb(0_0_0/0.35)]"
             )}
           >
-            <div className="mx-auto flex h-full max-w-[1280px] flex-col overflow-y-auto overscroll-contain px-6 pb-8 pt-6 md:px-10 md:pb-10 md:pt-8 lg:px-16 lg:pt-10">
+            <div className="mx-auto flex h-full max-w-[1280px] flex-col overflow-y-auto px-6 pb-8 pt-6 md:px-10 md:pb-10 md:pt-8 lg:px-16 lg:pt-10">
               <div className="flex flex-wrap items-end justify-between gap-3 pb-5 md:pb-7">
                 <div className="max-w-[720px]">
                   <Reveal distance={8} amount={0.6}>
@@ -266,7 +291,7 @@ export function About() {
                         )}
                       </span>
                       <span className="max-w-[26ch] truncate text-[10px] font-medium text-foreground/70">
-                        {certificate.title.replace(/^Xpresso ACP Lite — /, "")}
+                        {certificate.title.replace(/^Xpresso ACP Lite - /, "")}
                       </span>
                       <ArrowUpRight
                         aria-hidden="true"

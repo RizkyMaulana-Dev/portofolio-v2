@@ -21,9 +21,9 @@ export const hero = {
   navCta: { label: "Hire me", href: "#contact" },
   headline: ["Web apps, built", "end to end."],
   subheadline:
-    "Full-stack developer di Bandung. Saya membangun dashboard, API, dan antarmuka yang rapi — dari skema database sampai detail terakhir.",
+    "Full-stack developer di Bandung. Saya membangun dashboard, API, dan antarmuka yang rapi - dari skema database sampai detail terakhir.",
   ctaPrimary: { label: "View work", href: "#work" },
-  ctaSecondary: { label: "Watch showreel", href: "#showreel" },
+  ctaSecondary: { label: "Show certificate", href: "/certificates" },
   cards: [
     { title: "Focus", caption: "Deep work, bigger results.", accent: "lime", icon: "Target" },
     { title: "Ideas", caption: "Capture everything.", accent: "violet", icon: "MessageCircle" },
@@ -36,7 +36,7 @@ export const hero = {
     { title: "Turn thoughts into progress.", caption: "Capture, organise and do more." },
     { title: "Ideas, anytime, anywhere.", caption: "Sync across all your devices." },
   ] as SideNote[],
-  trust: "8 proyek · 16 sertifikat.",
+  trust: "9 proyek · 16 sertifikat.",
   tagline: ["Less chaos.", "More clarity."],
   sticker: "A MORE FOCUSED YOU • EVERYDAY • ",
 };

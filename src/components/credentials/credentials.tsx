@@ -51,9 +51,9 @@ function CertificateTile({
       target="_blank"
       rel="noreferrer"
       aria-label={`Open ${certificate.title} certificate PDF in a new tab`}
-      className="group flex h-full items-start gap-2.5 focus-visible:outline-none lg:block"
+      className="group block h-full focus-visible:outline-none"
     >
-      <div className="relative h-12 w-14 shrink-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-[0_14px_30px_-26px_rgb(0_0_0/0.35)] transition-[border-color,box-shadow,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-foreground/20 group-hover:shadow-[0_22px_38px_-28px_rgb(0_0_0/0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background lg:aspect-[4/3] lg:h-auto lg:w-full lg:rounded-[20px] lg:group-hover:-translate-y-1">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-[0_14px_30px_-26px_rgb(0_0_0/0.35)] transition-[border-color,box-shadow,transform] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-foreground/20 group-hover:shadow-[0_22px_38px_-28px_rgb(0_0_0/0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background lg:aspect-[4/3] lg:rounded-[20px] lg:group-hover:-translate-y-1">
         <div aria-hidden="true" className="absolute inset-0 opacity-55" style={GRID_STYLE} />
         <div
           aria-hidden="true"
@@ -95,7 +95,7 @@ function CertificateTile({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 items-start justify-between gap-2 lg:mt-3 lg:flex-none">
+      <div className="hidden min-w-0 flex-1 items-start justify-between gap-2 lg:mt-3 lg:flex lg:flex-none">
         <div className="min-w-0 flex-1">
           <p className="hidden truncate text-[8px] font-medium uppercase tracking-[0.15em] text-muted-foreground lg:block">
             {certificate.category ?? "Certificate"} · {certificate.year}
@@ -138,6 +138,22 @@ export function Credentials() {
   const period = years.length > 0 ? `${Math.min(...years)}–${Math.max(...years)}` : "";
   const certificateCount = `${String(count).padStart(2, "0")} certificates`;
 
+  // Mobile wall: a 6×6 grid with the certificates forming the inner 4×4 block
+  // and placeholder tiles filling the outer ring. The placeholders collapse on
+  // lg, where the archive returns to a plain 4-column grid.
+  const INNER_COLS = 4;
+  const innerRows = Math.max(1, Math.ceil(count / INNER_COLS));
+  const wallRows = innerRows + 2;
+  const wallCols = INNER_COLS + 2;
+  const wall = Array.from({ length: wallRows * wallCols }, (_, slot) => {
+    const row = Math.floor(slot / wallCols);
+    const col = slot % wallCols;
+    const inner = row > 0 && row < wallRows - 1 && col > 0 && col < wallCols - 1;
+    if (!inner) return null;
+    const index = (row - 1) * INNER_COLS + (col - 1);
+    return index < count ? { certificate: certificates[index], index } : null;
+  });
+
   return (
     <section
       id="credentials"
@@ -155,7 +171,7 @@ export function Credentials() {
             <Reveal distance={10} amount={0.6}>
               <p className="flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.26em] text-muted-foreground">
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-foreground" />
-                {about.certificates.label} — complete record
+                {about.certificates.label} - complete record
               </p>
             </Reveal>
             <h2
@@ -176,7 +192,7 @@ export function Credentials() {
             amount={0.35}
           >
             <p className="max-w-[38ch] text-sm leading-relaxed text-muted-foreground">
-              The full archive, in one compact wall. Every certificate stays visible — open any
+              The full archive, in one compact wall. Every certificate stays visible - open any
               card for the original PDF.
             </p>
             <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
@@ -195,14 +211,22 @@ export function Credentials() {
           </Reveal>
         </header>
 
-        <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-4 md:mt-10 md:gap-x-5 md:gap-y-5 lg:mt-12 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10">
-          {certificates.map((certificate, index) => (
-            <CertificateTile
-              key={`${certificate.title}-${index}`}
-              certificate={certificate}
-              index={index}
-            />
-          ))}
+        <div
+          className="mt-7 grid grid-cols-6 gap-1.5 md:mt-10 md:gap-2 lg:mt-12 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10"
+        >
+          {wall.map((slot, slotIndex) =>
+            slot ? (
+              <div key={`${slot.certificate.title}-${slot.index}`}>
+                <CertificateTile certificate={slot.certificate} index={slot.index} />
+              </div>
+            ) : (
+              <div
+                key={`placeholder-${slotIndex}`}
+                aria-hidden="true"
+                className="aspect-square rounded-xl border border-dashed border-[var(--color-border)]/70 lg:hidden"
+              />
+            )
+          )}
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4 md:mt-12 md:pt-5">

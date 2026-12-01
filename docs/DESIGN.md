@@ -1,4 +1,4 @@
-# DESIGN.md — Hero Section Portfolio
+# DESIGN.md  Hero Section Portfolio
 
 Dokumen ini adalah **sumber kebenaran visual dan motion** untuk hero section. Claude Code wajib mengikutinya. Jika ada konflik dengan PRD.md soal perilaku, PRD menang. Jika konflik soal tampilan, DESIGN.md menang.
 
@@ -129,7 +129,7 @@ Aturan: headline selalu center, `text-balance`. Baris kedua italic. Jangan memak
 
 ### 6.1 Navbar
 - Kiri: wordmark `Nama°` (Inter 600).
-- Tengah (desktop): `NavigationMenu` shadcn berbentuk pill — border 1px, `bg-white/60`, `backdrop-blur-md`, item aktif memiliki latar `bg-white` + shadow halus.
+- Tengah (desktop): `NavigationMenu` shadcn berbentuk pill  border 1px, `bg-white/60`, `backdrop-blur-md`, item aktif memiliki latar `bg-white` + shadow halus.
 - Kanan: `Button` varian default, `rounded-full`, label + ikon `ArrowUpRight` (lucide).
 - Mobile: tombol ikon `Menu` membuka `Sheet` dari kanan.
 - Posisi: `absolute top-6`, z-index di atas semua layer.

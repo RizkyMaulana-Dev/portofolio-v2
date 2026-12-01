@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { withBase } from "@/lib/paths";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Award } from "lucide-react";
 import type { HeroContent } from "@/content/hero";
 
 export function HeroCopy({ content }: { content: HeroContent }) {
@@ -50,7 +50,7 @@ export function HeroCopy({ content }: { content: HeroContent }) {
         <Button variant="outline" size="default" asChild>
           <a href={withBase(content.ctaSecondary.href)} className="flex items-center gap-2">
             <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-primary">
-              <Play className="h-3 w-3 text-primary-foreground ml-0.5" aria-hidden="true" />
+              <Award className="h-3 w-3 text-primary-foreground" aria-hidden="true" />
             </span>
             {content.ctaSecondary.label}
           </a>

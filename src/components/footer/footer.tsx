@@ -71,6 +71,8 @@ export function Footer() {
                   <li key={`${social.label}-${index}`}>
                     <a
                       href={withBase(social.href)}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="group text-foreground/60 hover:text-foreground focus-visible:text-foreground inline-flex min-h-8 items-center gap-1.5 text-sm transition-colors focus-visible:underline focus-visible:outline-none"
                     >
                       {social.label}

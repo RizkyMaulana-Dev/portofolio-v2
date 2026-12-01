@@ -27,37 +27,37 @@
 
 **Create**
 
-- `docker-compose.yml` — local MySQL 8.4 service on `127.0.0.1:3307`.
-- `.env.example` — documented local DB/API settings.
-- `server/config.mjs` — reads DB/API environment values.
-- `server/db/pool.mjs` — mysql2 pool factory.
-- `server/db/schema.sql` — tables for content, drafts, revisions, uploads.
-- `server/scripts/setup-db.mjs` — creates/applies schema.
-- `server/lib/sections.mjs` — section whitelist and JSON validation.
-- `server/lib/content-service.mjs` — content/draft/revision operations.
-- `server/lib/upload-service.mjs` — upload persistence and file cleanup.
-- `server/app.mjs` — Express app factory.
-- `server/index.mjs` — local HTTP entry point.
-- `server/tests/api.test.mjs` — integration tests for content and upload endpoints.
-- `scripts/dev.mjs` — starts API and Astro together.
-- `src/lib/content-api.ts` — browser API client and upload helpers.
-- `src/lib/content-drafts.ts` — draft metadata and localStorage helpers.
-- `src/components/admin/media-library.tsx` — drag-and-drop media view.
-- `docs/LOCAL_CMS.md` — setup, recovery behavior, and future hosting notes.
+- `docker-compose.yml`  local MySQL 8.4 service on `127.0.0.1:3307`.
+- `.env.example`  documented local DB/API settings.
+- `server/config.mjs`  reads DB/API environment values.
+- `server/db/pool.mjs`  mysql2 pool factory.
+- `server/db/schema.sql`  tables for content, drafts, revisions, uploads.
+- `server/scripts/setup-db.mjs`  creates/applies schema.
+- `server/lib/sections.mjs`  section whitelist and JSON validation.
+- `server/lib/content-service.mjs`  content/draft/revision operations.
+- `server/lib/upload-service.mjs`  upload persistence and file cleanup.
+- `server/app.mjs`  Express app factory.
+- `server/index.mjs`  local HTTP entry point.
+- `server/tests/api.test.mjs`  integration tests for content and upload endpoints.
+- `scripts/dev.mjs`  starts API and Astro together.
+- `src/lib/content-api.ts`  browser API client and upload helpers.
+- `src/lib/content-drafts.ts`  draft metadata and localStorage helpers.
+- `src/components/admin/media-library.tsx`  drag-and-drop media view.
+- `docs/LOCAL_CMS.md`  setup, recovery behavior, and future hosting notes.
 
 **Modify**
 
-- `package.json` — dependencies and dev/db scripts.
-- `astro.config.mjs` — dev/preview proxy for `/api` and `/uploads`.
-- `.gitignore` — ignore uploads and local DB artifacts.
-- `src/lib/paths.ts` — leave `/uploads/*` unprefixed.
-- `src/lib/site-content.ts` — remote hydration and merge helpers.
-- `src/components/admin/admin-types.ts` — section-aware draft hook with autosave.
-- `src/components/admin/admin-fields.tsx` — drop fields, multi-file field, saving states.
-- `src/components/admin/admin-dashboard.tsx` — API load/save, draft bootstrap, status.
-- `src/components/admin/admin-overview.tsx` — MySQL/local status card.
-- `src/components/admin/sections/*.tsx` — pass section/draft state and add file fields.
-- `src/lib/admin-auth.ts` / `src/components/admin/admin-login.tsx` — only copy updates if needed.
+- `package.json`  dependencies and dev/db scripts.
+- `astro.config.mjs`  dev/preview proxy for `/api` and `/uploads`.
+- `.gitignore`  ignore uploads and local DB artifacts.
+- `src/lib/paths.ts`  leave `/uploads/*` unprefixed.
+- `src/lib/site-content.ts`  remote hydration and merge helpers.
+- `src/components/admin/admin-types.ts`  section-aware draft hook with autosave.
+- `src/components/admin/admin-fields.tsx`  drop fields, multi-file field, saving states.
+- `src/components/admin/admin-dashboard.tsx`  API load/save, draft bootstrap, status.
+- `src/components/admin/admin-overview.tsx`  MySQL/local status card.
+- `src/components/admin/sections/*.tsx`  pass section/draft state and add file fields.
+- `src/lib/admin-auth.ts` / `src/components/admin/admin-login.tsx`  only copy updates if needed.
 
 ---
 

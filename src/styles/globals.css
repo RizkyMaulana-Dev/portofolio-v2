@@ -3,7 +3,7 @@
 @theme {
   /* Colors - DESIGN.md §3.1 */
   --color-background: oklch(0.97 0.01 80); /* #F6F4EF */
-  --color-surface: oklch(0.985 0.006 85); /* #FAF8F3 — lifted sheet surface */
+  --color-surface: oklch(0.985 0.006 85); /* #FAF8F3 - lifted sheet surface */
   --color-foreground: oklch(0.07 0 0); /* #111111 */
   --color-muted-foreground: oklch(0.55 0.02 60); /* #8A8780 */
   --color-card: oklch(1 0 0 / 0.55); /* rgba(255,255,255,.55) */
@@ -136,7 +136,7 @@
 
   html[data-theme='dark'] {
     color-scheme: dark;
-    /* True dark neutral — no brown/yellow cast. Lower L for deeper black. */
+    /* True dark neutral - no brown/yellow cast. Lower L for deeper black. */
     --color-background: oklch(0.085 0 0);
     --color-surface: oklch(0.12 0 0);
     --color-foreground: oklch(0.95 0 0);
@@ -553,6 +553,170 @@
     [data-motion='on'] [data-reveal-static][data-reveal-mask].is-revealed > * {
       translate: 0 0;
     }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Work - pinned horizontal gallery
+ * The section is one tall scroll runway; the stage stays sticky for its
+ * whole height while a single flex track slides one card at a time.
+ * ------------------------------------------------------------------ */
+
+.work-gallery {
+  /* Height is set inline from the project count so the runway matches the
+     number of conveyor steps. */
+  position: relative;
+}
+
+.work-viewport {
+  container-type: inline-size;
+  /* One shared vanishing point for the whole wall: cards pushed back (z) and
+     yawed converge here, so the row reads as a plane receding to the right. */
+  perspective: 1500px;
+  perspective-origin: 88% 50%;
+}
+
+.work-track {
+  --work-gap: 14px;
+  --work-card-w: calc(100cqw * 0.84);
+  --work-pad: 16px;
+
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  width: max-content;
+  align-items: flex-start;
+  gap: var(--work-gap);
+  transform-style: preserve-3d;
+  transform: translate3d(
+    calc(
+      var(--work-inset, 0) * var(--work-pad) - var(--work-shift, 0) *
+        (var(--work-card-w) + var(--work-gap)) + var(--work-landing, 0) *
+        (100cqw - var(--work-card-w)) / 2
+    ),
+    calc(-50% + var(--work-lift, 0) * 1px),
+    0
+  );
+  will-change: transform;
+  /* The track sits on the z=0 plane, in front of the receding cards. Let
+     pointer events fall through it so every card is hoverable/clickable. */
+  pointer-events: none;
+}
+
+.work-card {
+  width: var(--work-card-w);
+  flex: 0 0 auto;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: auto;
+}
+
+/* A single project has no conveyor; centre it instead of leaving a gap. */
+.work-track[data-single='true'] {
+  left: 50%;
+  transform: translate3d(-50%, calc(-50% + var(--work-lift, 0) * 1px), 0);
+}
+
+.work-cover {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 768px) {
+  .work-track {
+    --work-gap: 24px;
+    --work-card-w: calc((100cqw - var(--work-gap)) / 2);
+    --work-pad: 24px;
+  }
+
+  .work-track[data-single='true'] {
+    --work-card-w: min(100cqw, 720px);
+  }
+
+  .work-cover {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .work-track {
+    --work-gap: 32px;
+  }
+}
+
+/* Short laptops: keep the whole card inside the pinned stage. */
+@media (max-height: 740px) {
+  .work-header-intro,
+  .work-card-summary,
+  .work-card-tags {
+    display: none;
+  }
+
+  .work-cover {
+    aspect-ratio: auto !important;
+    height: clamp(180px, 30svh, 260px);
+  }
+}
+
+/* Reduced motion: drop the pin and show every card in a normal grid. */
+@media (prefers-reduced-motion: reduce) {
+  [data-work-pin] {
+    height: auto !important;
+  }
+
+  [data-work-pin] [data-work-stage] {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  [data-work-pin] .work-stage-inner {
+    height: auto !important;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+  }
+
+  [data-work-pin] .work-header {
+    position: static !important;
+  }
+
+  [data-work-pin] .work-header-intro {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-work-pin] .work-viewport {
+    position: static !important;
+    overflow: visible !important;
+    flex: none !important;
+    min-height: 0 !important;
+    margin-top: 2.5rem;
+  }
+
+  [data-work-pin] .work-track {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: auto !important;
+    gap: 2.5rem !important;
+    transform: none !important;
+  }
+
+  [data-work-pin] .work-card {
+    width: 100% !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  [data-work-pin] .work-footer {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  [data-work-pin] .work-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 3rem 2rem !important;
   }
 }
 

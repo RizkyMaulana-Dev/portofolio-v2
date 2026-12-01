@@ -50,8 +50,8 @@ const LEGACY_CERTIFICATE_TITLES = new Set([
 ]);
 
 const FULLSTACK_PROOF_TITLES = new Set([
-  'Xpresso ACP Lite — UI/UX Design and Development',
-  'Xpresso ACP Lite — Web Programming',
+  'Xpresso ACP Lite - UI/UX Design and Development',
+  'Xpresso ACP Lite - Web Programming',
   'Git & Version Control',
 ]);
 

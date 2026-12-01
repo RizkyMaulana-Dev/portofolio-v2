@@ -108,7 +108,7 @@ function FeedVideo({
       loop
       playsInline
       preload="metadata"
-      aria-label={`${clip.title} — video`}
+      aria-label={`${clip.title} - video`}
       onLoadedData={() => setReady(true)}
       onPlaying={() => setReady(true)}
       onClick={onClick}

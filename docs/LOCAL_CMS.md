@@ -54,8 +54,8 @@ Admin mengikuti preferensi tema situs. Tombol tema tersedia di halaman login dan
 
 Admin menampilkan status penyimpanan di header:
 
-- **MySQL lokal** — API dan database aktif. Perubahan disimpan ke MySQL; draft juga tetap dicadangkan di browser.
-- **Browser fallback** — API/MySQL tidak tersedia. Perubahan disimpan di `localStorage` browser dan situs publik di origin yang sama tetap membacanya.
+- **MySQL lokal**  API dan database aktif. Perubahan disimpan ke MySQL; draft juga tetap dicadangkan di browser.
+- **Browser fallback**  API/MySQL tidak tersedia. Perubahan disimpan di `localStorage` browser dan situs publik di origin yang sama tetap membacanya.
 
 ## Upload dan Media
 
@@ -194,10 +194,10 @@ Hasilnya berisi `upload.url`, misalnya `/uploads/<uuid>.webp`, yang bisa dipakai
 
 ### Troubleshooting MCP
 
-- **`portfolio-cms` tidak connected** — jalankan `opencode mcp list`, pastikan dependency sudah di-install, lalu coba command `node --import tsx server/mcp/index.mjs` dari root repo.
-- **`defaultsLoaded: false`** — server dijalankan tanpa `tsx`. Gunakan command di atas atau `npm run mcp`.
-- **`Cannot reach CMS API`** — nyalakan `npm run dev:api` dan cek `.env`.
-- **Perubahan tidak terlihat di situs publik** — pastikan sudah `publish_section`, reload halaman, dan ingat build GitHub Pages statis perlu di-build ulang.
+- **`portfolio-cms` tidak connected**  jalankan `opencode mcp list`, pastikan dependency sudah di-install, lalu coba command `node --import tsx server/mcp/index.mjs` dari root repo.
+- **`defaultsLoaded: false`**  server dijalankan tanpa `tsx`. Gunakan command di atas atau `npm run mcp`.
+- **`Cannot reach CMS API`**  nyalakan `npm run dev:api` dan cek `.env`.
+- **Perubahan tidak terlihat di situs publik**  pastikan sudah `publish_section`, reload halaman, dan ingat build GitHub Pages statis perlu di-build ulang.
 
 ## Endpoint API
 
@@ -220,10 +220,10 @@ Hasilnya berisi `upload.url`, misalnya `/uploads/<uuid>.webp`, yang bisa dipakai
 
 Tabel MySQL:
 
-- `content_sections` — konten tersimpan per section
-- `content_drafts` — draft server per section
-- `content_revisions` — riwayat perubahan section
-- `uploads` — metadata file upload
+- `content_sections`  konten tersimpan per section
+- `content_drafts`  draft server per section
+- `content_revisions`  riwayat perubahan section
+- `uploads`  metadata file upload
 
 Reset seluruh konten dari admin lewat **Reset seluruh konten** di halaman Ringkasan. Reset juga menghapus draft di server. Untuk mengosongkan database tanpa menghapus schema:
 
@@ -259,8 +259,8 @@ GITHUB_PAGES=true npx astro build
 
 ## Troubleshooting
 
-- **API tidak bisa terhubung** — cek `docker compose ps`, lalu `docker compose logs mysql`; pastikan port `3307` tidak dipakai proses lain.
-- **`setup-db.mjs` gagal** — pastikan `.env` ada dan MySQL healthy. Script menunggu koneksi sampai batas waktu tertentu.
-- **Upload gagal** — cek API di terminal, pastikan file berformat yang didukung dan tidak lebih dari 50 MB. Pesan error dari API tampil di field upload.
-- **Konten tidak berubah di halaman publik** — pastikan API aktif, reload halaman, dan cek status **MySQL lokal** di admin. Halaman statis yang sudah di-build tidak otomatis berubah; build ulang untuk deployment statis.
-- **Draft lama masih muncul** — gunakan **Buang draft** di section terkait. Draft browser memakai key `rizky-portfolio-draft-v1:<section>`.
+- **API tidak bisa terhubung**  cek `docker compose ps`, lalu `docker compose logs mysql`; pastikan port `3307` tidak dipakai proses lain.
+- **`setup-db.mjs` gagal**  pastikan `.env` ada dan MySQL healthy. Script menunggu koneksi sampai batas waktu tertentu.
+- **Upload gagal**  cek API di terminal, pastikan file berformat yang didukung dan tidak lebih dari 50 MB. Pesan error dari API tampil di field upload.
+- **Konten tidak berubah di halaman publik**  pastikan API aktif, reload halaman, dan cek status **MySQL lokal** di admin. Halaman statis yang sudah di-build tidak otomatis berubah; build ulang untuk deployment statis.
+- **Draft lama masih muncul**  gunakan **Buang draft** di section terkait. Draft browser memakai key `rizky-portfolio-draft-v1:<section>`.
