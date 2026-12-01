@@ -22,6 +22,9 @@ const {
   staticReveal = false,
   intro = false,
 } = Astro.props;
+
+// Absolute social preview that never falls back to the portrait image.
+const ogImageUrl = new URL(withBase('/og.png'), Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
@@ -136,11 +139,18 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Rizky Maulana" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rizky Maulana - Full-stack developer" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="Rizky Maulana - Full-stack developer" />
 
     <!-- Fonts: Instrument Serif + Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
